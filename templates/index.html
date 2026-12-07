@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Student Portal</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17212b;background:#f3f6fa}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1050px;margin:36px auto;padding:0 18px}.hero{background:#173b66;color:white;padding:28px;border-radius:16px}.hero h1{margin:0 0 6px}.card{background:white;border:1px solid #e0e6ed;border-radius:14px;padding:22px;margin-top:20px;box-shadow:0 4px 18px #1934520c}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}label{font-size:13px;color:#526273}input,select,button{font:inherit;width:100%;padding:10px;border:1px solid #cbd5df;border-radius:8px;margin-top:5px}button{background:#2367ae;color:white;border:0;cursor:pointer;font-weight:650}button:hover{background:#174f8c}.lookup{display:flex;gap:10px;max-width:480px}.lookup input{flex:1 1 auto;min-width:0;width:auto}.lookup button{flex:0 0 160px;width:auto}.message{color:#a13434;min-height:24px;margin-top:10px}.result{display:none}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{padding:9px 0;border-bottom:1px solid #edf0f3}table{border-collapse:collapse;width:100%;margin-top:8px}th,td{text-align:left;padding:9px;border-bottom:1px solid #edf0f3}th{color:#586879;font-size:13px}@media(max-width:650px){.grid{grid-template-columns:1fr}.lookup{max-width:none}}@media(max-width:400px){.lookup{gap:6px}.lookup button{flex-basis:125px}}
+  </style>
+</head>
+<body><main class="wrap">
+  <header class="hero"><h1>Student Portal</h1><div>Register a student and view their marks and attendance.</div></header>
+  <section class="card"><h2>Student registration</h2>
+    <form id="student-form">
+      <label>Roll number<input name="roll_no" type="number" min="0" max="32767" required></label>
+      <label>Student name<input name="name" maxlength="100" required></label>
+      <label>Admission mode<input name="admission_mode" maxlength="12" placeholder="Regular" required></label>
+      <label>Total fee<input name="total_fee" type="number" min="0" step="0.01" value="0" required></label>
+      <label>Fee paid<input name="fee_paid" type="number" min="0" step="0.01" value="0" required></label>
+      <button type="submit">Create student</button>
+    </form><div id="form-message" class="message" role="status"></div>
+  </section>
+  <section class="card"><h2>Look up student</h2>
+    <form id="lookup-form" class="lookup"><input name="roll_no" type="number" min="0" placeholder="Enter roll number" required><button>View record</button></form>
+    <div id="lookup-message" class="message" role="status"></div>
+    <div id="result" class="result">
+      <h3 id="student-name"></h3><div id="student-info"></div>
+      <div class="grid"><div><h3>Marks</h3><table><thead><tr><th>Subject</th><th>Marks</th></tr></thead><tbody id="marks"></tbody></table></div>
+      <div><h3>Attendance</h3><table><thead><tr><th>Date</th><th>Status</th></tr></thead><tbody id="attendance"></tbody></table></div></div>
+    </div>
+  </section>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function readJson(response){let data;try{data=await response.json()}catch{throw Error('The server returned an unexpected response. Check the Django terminal for an error.')}if(!response.ok)throw Error(data.error||`Request failed (${response.status})`);return data}
+$('#student-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget, f=new FormData(form), data=Object.fromEntries(f);data.roll_no=Number(data.roll_no);data.total_fee=Number(data.total_fee);data.fee_paid=Number(data.fee_paid);$('#form-message').textContent='Saving student…';try{const response=await fetch('/api/students/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const out=await readJson(response);$('#form-message').textContent=`Student created successfully. ID: ${out.id}. You can now look them up using roll number ${out.roll_no}.`;form.reset();form.total_fee.value='0';form.fee_paid.value='0';}catch(err){$('#form-message').textContent=err.message}});
+$('#lookup-form').addEventListener('submit',async e=>{e.preventDefault();$('#lookup-message').textContent='Searching…';$('#result').style.display='none';const roll=new FormData(e.currentTarget).get('roll_no');try{const response=await fetch(`/api/students/?roll_no=${encodeURIComponent(roll)}`);const list=await readJson(response);const student=list[0];if(!student)throw Error(`No student with roll number ${roll} was found. Register the student first, then use the same roll number.`);const detail=await readJson(await fetch(`/api/students/${student.id}/`));$('#student-name').textContent=detail.name;$('#student-info').textContent=`Roll no: ${detail.roll_no} · Admission: ${detail.admission_mode} · Fees paid: ${detail.fee_paid} / ${detail.total_fee}`;$('#marks').innerHTML=detail.marks.length?detail.marks.map(m=>`<tr><td>${esc(m.subject)}</td><td>${esc(m.marks)} / ${esc(m.max_marks)}</td></tr>`).join(''):'<tr><td colspan="2">No marks recorded</td></tr>';$('#attendance').innerHTML=detail.attendance.length?detail.attendance.map(a=>`<tr><td>${esc(a.date)}</td><td>${a.present?'Present':'Absent'}</td></tr>`).join(''):'<tr><td colspan="2">No attendance recorded</td></tr>';$('#lookup-message').textContent='';$('#result').style.display='block';}catch(err){$('#lookup-message').textContent=err.message}});
+</script></body></html>
