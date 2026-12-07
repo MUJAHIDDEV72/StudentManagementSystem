@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -12,6 +13,15 @@ class Student(models.Model):
     class Meta:
         managed = False
         db_table = '"public"."student"'
+
+
+class StudentAccount(models.Model):
+    """Links a Django-authenticated login to one existing student record."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="student_account")
+    student = models.OneToOneField(Student, on_delete=models.CASCADE, related_name="student_account")
+
+    class Meta:
+        db_table = "student_account"
 
 
 class Subject(models.Model):
@@ -34,6 +44,25 @@ class Mark(models.Model):
         managed = False
         db_table = '"public"."mark"'
         unique_together = (("student", "subject"),)
+
+
+class AssessmentMark(models.Model):
+    YEAR_CHOICES = ((1, "1st Year"), (2, "2nd Year"), (3, "3rd Year"), (4, "4th Year"))
+    SEMESTER_CHOICES = ((1, "Semester 1"), (2, "Semester 2"))
+    EXAM_TYPE_CHOICES = (("MID1", "Mid 1"), ("MID2", "Mid 2"), ("SEMESTER", "Semester Exam"))
+
+    id = models.BigAutoField(primary_key=True)
+    student = models.ForeignKey(Student, db_column="student_id", on_delete=models.CASCADE, related_name="assessment_marks")
+    subject = models.ForeignKey(Subject, db_column="subject_id", on_delete=models.CASCADE, related_name="assessment_marks")
+    academic_year = models.SmallIntegerField(choices=YEAR_CHOICES)
+    semester = models.SmallIntegerField(choices=SEMESTER_CHOICES)
+    exam_type = models.CharField(max_length=10, choices=EXAM_TYPE_CHOICES)
+    marks = models.SmallIntegerField()
+    max_marks = models.SmallIntegerField(default=100)
+
+    class Meta:
+        db_table = "student_assessment_mark"
+        unique_together = (("student", "subject", "academic_year", "semester", "exam_type"),)
 
 
 class Attendance(models.Model):
