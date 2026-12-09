@@ -24,6 +24,15 @@ class StudentAccount(models.Model):
         db_table = "student_account"
 
 
+class TeacherAccount(models.Model):
+    """Marks a Django login as a teacher account, separate from students."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="teacher_account")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "teacher_account"
+
+
 class Subject(models.Model):
     id = models.BigAutoField(primary_key=True)
     name = models.CharField(max_length=100, unique=True)
@@ -75,3 +84,48 @@ class Attendance(models.Model):
         managed = False
         db_table = '"public"."attendance"'
         unique_together = (("student", "date"),)
+
+
+class Announcement(models.Model):
+    CATEGORY_CHOICES = (
+        ("events", "Events"),
+        ("technical", "Technical events"),
+        ("timetable", "Timetables"),
+        ("exam_update", "Exam updates"),
+    )
+
+    id = models.BigAutoField(primary_key=True)
+    category = models.CharField(max_length=12, choices=CATEGORY_CHOICES)
+    title = models.CharField(max_length=150)
+    description = models.TextField()
+    event_date = models.DateField(null=True, blank=True)
+    posted_on = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "announcement"
+        ordering = ("-posted_on", "-id")
+
+
+class Complaint(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="complaints")
+    content = models.TextField()
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    email_sent = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "student_complaint"
+        ordering = ("-submitted_at", "-id")
+
+
+class FacultyFeedback(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="faculty_feedback")
+    faculty_name = models.CharField(max_length=100)
+    rating = models.SmallIntegerField()
+    comments = models.TextField(blank=True)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "faculty_feedback"
+        ordering = ("-submitted_at", "-id")

@@ -2,33 +2,117 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Student Portal</title>
+  <title>Create student account | Student Portal</title>
   <style>
-    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17212b;background:#f3f6fa}*{box-sizing:border-box}body{margin:0}.wrap{max-width:920px;margin:36px auto;padding:0 18px}.hero{background:#173b66;color:white;padding:28px;border-radius:16px}.hero h1{margin:0 0 6px}.card{background:white;border:1px solid #e0e6ed;border-radius:14px;padding:30px;margin-top:20px;box-shadow:0 4px 18px #1934520c}form.registration{display:grid;grid-template-columns:minmax(0,560px);justify-content:center;gap:17px;align-items:stretch}label{display:block;font-size:13px;color:#526273}input,select{font:inherit;width:100%;padding:12px 13px;border:1px solid #cbd5df;border-radius:9px;margin-top:7px;background:#fff;color:#17212b}input:focus,select:focus{outline:3px solid #d7e9fb;border-color:#4b8cc3}input[readonly]{background:#f6f8fb;color:#53657b;cursor:not-allowed}button{font:inherit;padding:12px 16px;border-radius:9px;background:#2367ae;color:white;border:0;cursor:pointer;font-weight:650}button:hover{background:#174f8c}.submit{width:100%;min-height:48px;margin-top:3px}.field-help{display:block;color:#8794a4;font-size:11px;margin-top:6px}.form-error{padding:11px 13px;border-radius:9px;color:#9c3037;background:#fff0f0;border:1px solid #f3d7d9;margin-bottom:16px}.form-footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:20px;color:#68788b;font-size:14px}.form-footer a{color:#2367ae;font-weight:700;text-decoration:none}.form-footer a:hover{text-decoration:underline}.password-wrap{position:relative;display:block}.password-wrap input{padding-right:76px}.toggle-password{position:absolute;right:6px;top:13px;width:auto;padding:6px 8px;background:transparent;color:#5e7188;font-size:11px}.toggle-password:hover{background:#eef4fa;color:#205f9f}.message{color:#a13434;min-height:20px;margin:10px 0}@media(max-width:600px){.wrap{margin:20px auto;padding:0 12px}.hero{padding:23px}.card{padding:22px 18px}form.registration{grid-template-columns:minmax(0,1fr)}}
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172f3c;background:#edf3f3;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:25px;background:radial-gradient(ellipse at 7% 12%,#f7d8bd88 0,transparent 27%),radial-gradient(ellipse at 95% 90%,#b8e4d988 0,transparent 31%),#edf3f3}
+    .register-shell{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr);width:min(1220px,100%);min-height:780px;overflow:hidden;border:1px solid #dce6e5;border-radius:26px;background:#fff;box-shadow:0 28px 76px rgba(32,65,67,.13);animation:pageEnter .7s cubic-bezier(.2,.75,.25,1) both}
+    .form-panel{padding:clamp(30px,4.3vw,58px);background:#fff}
+    .brand{display:flex;align-items:center;gap:11px;margin-bottom:39px;color:#164b4d;font-size:16px;font-weight:780;letter-spacing:-.02em}
+    .brand-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#e4f3ed;color:#18766b}
+    .brand-icon svg{width:21px;height:21px}
+    .eyebrow{margin:0 0 9px;color:#178375;font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+    h1{margin:0;color:#173b43;font-size:clamp(30px,3.4vw,39px);letter-spacing:-.045em;line-height:1.1}
+    .intro{margin:10px 0 17px;color:#71858b;font-size:14px;line-height:1.6}
+    .quote{display:flex;align-items:flex-start;gap:10px;margin:0 0 22px;padding:11px 13px;border:1px solid #e2eee8;border-left:3px solid #ed9b62;border-radius:4px 11px 11px 4px;background:#f5faf7;color:#5f7678;font-size:11px;line-height:1.55}
+    .quote-mark{color:#de8c57;font-size:24px;font-weight:800;line-height:1}
+    .quote-label{display:block;margin-bottom:2px;color:#1a796e;font-size:9px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+    .form-error{margin:0 0 16px;padding:11px 13px;border:1px solid #f2c9c5;border-radius:10px;background:#fff1ef;color:#a53c35;font-size:13px}
+    form.registration{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-items:start}
+    form.registration>label,form.registration>div{min-width:0;animation:fieldEnter .45s both}
+    form.registration>*:nth-child(2){animation-delay:.04s}form.registration>*:nth-child(3){animation-delay:.08s}form.registration>*:nth-child(4){animation-delay:.12s}form.registration>*:nth-child(5){animation-delay:.16s}form.registration>*:nth-child(6){animation-delay:.20s}form.registration>*:nth-child(7){animation-delay:.24s}form.registration>*:nth-child(8){animation-delay:.28s}form.registration>*:nth-child(9){animation-delay:.32s}
+    label{display:block;color:#3d5960;font-size:12px;font-weight:680}
+    input,select{display:block;width:100%;height:45px;margin-top:6px;padding:0 12px;border:1px solid #ccdcd9;border-radius:9px;background:#fff;color:#173b43;font:inherit;font-size:13px;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+    input:focus,select:focus{outline:0;border-color:#278f81;box-shadow:0 0 0 3px #c8ebe1;background:#fcfffe}
+    input[readonly]{background:#f1f6f5;color:#647b7b;cursor:not-allowed}
+    .field-help{display:block;margin-top:5px;color:#839697;font-size:10px;line-height:1.45}
+    .password-wrap{position:relative;display:block}.password-wrap input{padding-right:65px}
+    .toggle-password{position:absolute;right:4px;top:10px;width:auto;padding:6px 8px;border:0;border-radius:6px;background:transparent;color:#15796f;font-size:10px;font-weight:750;cursor:pointer}
+    .toggle-password:hover{background:#e6f3ef}
+    .submit{grid-column:1/-1;width:100%;min-height:49px;margin-top:2px;border:0;border-radius:10px;background:linear-gradient(100deg,#147b70,#1d8d7b);color:white;font:inherit;font-size:14px;font-weight:780;cursor:pointer;box-shadow:0 8px 18px #147b7030;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+    .submit:after{content:"  →";margin-left:7px;color:#ffd2a4;font-size:18px;vertical-align:-1px}
+    .submit:hover{transform:translateY(-2px);filter:saturate(1.12);box-shadow:0 13px 24px #147b7040}
+    .submit:active{transform:translateY(0) scale(.99)}
+    .form-footer{margin-top:19px;color:#6f8588;font-size:12px}.form-footer a{color:#13786d;font-weight:780;text-decoration:none}.form-footer a:hover{text-decoration:underline}
+    .story-panel{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden;padding:clamp(32px,4vw,52px);background:linear-gradient(148deg,#1c625c 0%,#14544f 58%,#124946 100%);color:#f4fbf8}
+    .story-panel:before,.story-panel:after{position:absolute;z-index:-1;content:"";border-radius:50%;pointer-events:none}
+    .story-panel:before{width:390px;height:390px;top:-180px;right:-130px;border:1px solid #ffffff21;background:#a5d6bd12}
+    .story-panel:after{width:310px;height:310px;bottom:-155px;left:-135px;background:#ef9d681b}
+    .story-kicker{display:flex;align-items:center;gap:8px;color:#bbddd1;font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+    .story-kicker:before{content:"";width:22px;height:2px;background:#f0a16a}
+    .story-panel h2{max-width:370px;margin:14px 0 10px;font-size:clamp(29px,3vw,39px);line-height:1.08;letter-spacing:-.045em}
+    .story-copy{max-width:350px;margin:0;color:#c6ded7;font-size:13px;line-height:1.65}
+    .journey-graphic{position:relative;min-height:305px;margin:26px 0 22px}
+    .orbit{position:absolute;left:50%;top:50%;width:254px;height:254px;border:1px solid #b8ddd22b;border-radius:50%;transform:translate(-50%,-48%);animation:orbitPulse 5s ease-in-out infinite}
+    .orbit:before,.orbit:after{position:absolute;content:"";border:1px solid #b8ddd220;border-radius:50%}
+    .orbit:before{inset:20px}.orbit:after{inset:45px}
+    .journey-card{position:absolute;left:50%;top:50%;width:min(310px,100%);padding:19px;border:1px solid #ffffff39;border-radius:17px;background:linear-gradient(145deg,#f9fffcf2,#eaf5f0e8);color:#20434a;box-shadow:0 22px 38px #0d383330;transform:translate(-50%,-50%) rotate(-2deg);animation:cardFloat 5s ease-in-out infinite}
+    .journey-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+    .journey-card-title{font-size:11px;font-weight:800;letter-spacing:.04em}.journey-status{padding:5px 8px;border-radius:20px;background:#d9eee4;color:#277563;font-size:9px;font-weight:800}
+    .journey-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid #dce9e4}
+    .journey-icon{display:grid;place-items:center;width:33px;height:33px;flex:none;border-radius:10px;background:#e3f0ea;color:#177d70}
+    .journey-icon svg{width:17px;height:17px}
+    .journey-row-copy{flex:1}.journey-row-copy strong{display:block;font-size:10px}.journey-row-copy span{display:block;margin-top:3px;color:#718986;font-size:9px}
+    .journey-check{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#218974;color:#fff;font-size:11px}
+    .progress-track{height:5px;margin-top:15px;overflow:hidden;border-radius:10px;background:#d7e5df}.progress-track span{display:block;width:67%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e8a06b,#e9be70,#4eaa8d);transform-origin:left;animation:progressGrow 1.8s .4s ease both}
+    .story-steps{display:grid;gap:10px}
+    .story-step{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid #ffffff1e;border-radius:11px;background:#ffffff0b;color:#d9ebe5;font-size:11px;animation:stepEnter .5s both}
+    .story-step:nth-child(2){animation-delay:.15s}.story-step:nth-child(3){animation-delay:.3s}
+    .step-no{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:8px;background:#ffffff16;color:#f2bd91;font-size:10px;font-weight:850}
+    @keyframes pageEnter{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes fieldEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes cardFloat{0%,100%{transform:translate(-50%,-50%) rotate(-2deg)}50%{transform:translate(-50%,calc(-50% - 8px)) rotate(-.5deg)}}
+    @keyframes orbitPulse{0%,100%{opacity:.52;scale:.97}50%{opacity:1;scale:1.03}}
+    @keyframes progressGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes stepEnter{from{opacity:0;transform:translateX(9px)}to{opacity:1;transform:translateX(0)}}
+    @media(max-width:900px){body{display:block;padding:18px}.register-shell{grid-template-columns:1fr;width:min(720px,100%);min-height:0;margin:0 auto}.story-panel{min-height:650px}.form-panel{padding:34px}.brand{margin-bottom:28px}}
+    @media(max-width:560px){body{padding:10px}.register-shell{border-radius:18px}.form-panel{padding:25px 19px}.story-panel{min-height:590px;padding:27px 21px}.journey-graphic{min-height:270px}form.registration{grid-template-columns:1fr;gap:14px}.submit{grid-column:auto}.story-panel h2{font-size:31px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
   </style>
 </head>
-<body><main class="wrap">
-  <header class="hero"><h1>Student Portal</h1><div>Create your student account to access your profile, marks, and attendance.</div></header>
-  <section class="card"><h2>Student registration</h2>
-    {% if error_message %}<div class="form-error" role="alert">{{ error_message }}</div>{% endif %}
-    <form id="student-form" class="registration" method="post" action="{% url 'register' %}">
-      {% csrf_token %}
-      <label>Roll number<input name="roll_no" type="number" min="0" max="32767" value="{{ values.roll_no|default:'' }}" autocomplete="username" required></label>
-      <label>Student name<input name="name" maxlength="100" value="{{ values.name|default:'' }}" autocomplete="name" required></label>
-      <label>Admission mode<select name="admission_mode" id="admission-mode" required><option value="" disabled {% if not values.admission_mode %}selected{% endif %}>Select admission mode</option><option value="Management" {% if values.admission_mode == 'Management' %}selected{% endif %}>Management</option><option value="Regular" {% if values.admission_mode == 'Regular' %}selected{% endif %}>Regular</option></select></label>
-      <label>Total fee<input name="total_fee" id="total-fee" type="number" step="0.01" value="{{ values.total_fee|default:'' }}" placeholder="Set by admission mode" readonly required><span class="field-help">This fee is set automatically from the admission mode.</span></label>
-      <label>Fee paid<input name="fee_paid" type="number" min="0" step="0.01" value="{{ values.fee_paid|default:'0' }}" required></label>
-      <div><label for="password">Create password</label><span class="password-wrap"><input name="password" id="password" type="password" minlength="8" autocomplete="new-password" required><button class="toggle-password" type="button" data-target="password">Show</button></span><span class="field-help">Use at least 8 characters. Avoid common passwords.</span></div>
-      <div><label for="confirm-password">Confirm password</label><span class="password-wrap"><input name="confirm_password" id="confirm-password" type="password" minlength="8" autocomplete="new-password" required><button class="toggle-password" type="button" data-target="confirm-password">Show</button></span></div>
-      <button class="submit" type="submit">Create account</button>
-    </form>
-    <div class="form-footer">Already registered? <a href="{% url 'login' %}">Sign in with your roll number</a></div>
-  </section>
-</main>
-<script>
-document.querySelectorAll('.toggle-password').forEach(button=>button.addEventListener('click',()=>{const input=document.getElementById(button.dataset.target),visible=input.type==='password';input.type=visible?'text':'password';button.textContent=visible?'Hide':'Show'}));
-const admissionMode=document.getElementById('admission-mode'),totalFee=document.getElementById('total-fee');const standardFees={Management:'150000.00',Regular:'56000.00'};function updateFee(){totalFee.value=standardFees[admissionMode.value]||''}admissionMode.addEventListener('change',updateFee);updateFee();
-const registrationForm=document.getElementById('student-form');registrationForm.addEventListener('submit',event=>{const password=registrationForm.elements.password,confirmation=registrationForm.elements.confirm_password;confirmation.setCustomValidity(password.value===confirmation.value?'':'Passwords do not match.');if(!registrationForm.reportValidity())event.preventDefault()});
-registrationForm.elements.password.addEventListener('input',()=>registrationForm.elements.confirm_password.setCustomValidity(''));
-registrationForm.elements.confirm_password.addEventListener('input',()=>registrationForm.elements.confirm_password.setCustomValidity(registrationForm.elements.password.value===registrationForm.elements.confirm_password.value?'':'Passwords do not match.'));
-</script></body></html>
+<body>
+  <main class="register-shell">
+    <section class="form-panel" aria-labelledby="registration-title">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span><span>Student Portal</span></div>
+      <div class="eyebrow">Start your journey</div><h1 id="registration-title">Create your account</h1>
+      <p class="intro">Add your student details and set a password to access your academic record.</p>
+      <div class="quote"><span class="quote-mark" aria-hidden="true">“</span><span><span class="quote-label">A little motivation</span>{{ motivational_quote }}</span></div>
+      {% if error_message %}<div class="form-error" role="alert">{{ error_message }}</div>{% endif %}
+      <form id="student-form" class="registration" method="post" action="{% url 'register' %}">
+        {% csrf_token %}
+        <label>Roll number<input name="roll_no" type="number" min="0" max="32767" value="{{ values.roll_no|default:'' }}" autocomplete="username" required></label>
+        <label>Student name<input name="name" maxlength="100" value="{{ values.name|default:'' }}" autocomplete="name" required></label>
+        <label>Admission mode<select name="admission_mode" id="admission-mode" required><option value="" disabled {% if not values.admission_mode %}selected{% endif %}>Select admission mode</option><option value="Management" {% if values.admission_mode == 'Management' %}selected{% endif %}>Management</option><option value="Regular" {% if values.admission_mode == 'Regular' %}selected{% endif %}>Regular</option></select></label>
+        <label>Total fee<input name="total_fee" id="total-fee" type="number" step="0.01" value="{{ values.total_fee|default:'' }}" placeholder="Set by admission mode" readonly required><span class="field-help">Set automatically from admission mode.</span></label>
+        <label>Fee paid<input name="fee_paid" type="number" min="0" step="0.01" value="{{ values.fee_paid|default:'0' }}" required></label>
+        <div><label for="password">Create password</label><span class="password-wrap"><input name="password" id="password" type="password" minlength="8" autocomplete="new-password" required><button class="toggle-password" type="button" data-target="password">Show</button></span><span class="field-help">At least 8 characters. Avoid common passwords.</span></div>
+        <div><label for="confirm-password">Confirm password</label><span class="password-wrap"><input name="confirm_password" id="confirm-password" type="password" minlength="8" autocomplete="new-password" required><button class="toggle-password" type="button" data-target="confirm-password">Show</button></span></div>
+        <button class="submit" type="submit">Create account</button>
+      </form>
+      <div class="form-footer">Already registered? <a href="{% url 'login' %}">Sign in with your roll number</a></div>
+    </section>
+    <aside class="story-panel" aria-label="Student registration steps">
+      <div><div class="story-kicker">A fresh start</div><h2>Your campus journey starts here.</h2><p class="story-copy">Create your account once, then keep your academic details close whenever you need them.</p></div>
+      <div class="journey-graphic" aria-hidden="true">
+        <div class="orbit"></div>
+        <div class="journey-card">
+          <div class="journey-card-head"><span class="journey-card-title">ACCOUNT SETUP</span><span class="journey-status">IN PROGRESS</span></div>
+          <div class="journey-row"><span class="journey-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="journey-row-copy"><strong>Student profile</strong><span>Your details and roll number</span></span><span class="journey-check">✓</span></div>
+          <div class="journey-row"><span class="journey-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v13H4zM8 4v6m8-6v6M4 12h16"/></svg></span><span class="journey-row-copy"><strong>Admission details</strong><span>Mode and fee information</span></span><span class="journey-check">✓</span></div>
+          <div class="journey-row"><span class="journey-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="journey-row-copy"><strong>Secure sign-in</strong><span>Choose your private password</span></span><span class="journey-check">✓</span></div>
+          <div class="progress-track"><span></span></div>
+        </div>
+      </div>
+      <div class="story-steps"><div class="story-step"><span class="step-no">01</span>Enter your student information</div><div class="story-step"><span class="step-no">02</span>Choose your admission mode</div><div class="story-step"><span class="step-no">03</span>Create your secure sign-in</div></div>
+    </aside>
+  </main>
+  <script>
+    document.querySelectorAll('.toggle-password').forEach(button=>button.addEventListener('click',()=>{const input=document.getElementById(button.dataset.target),visible=input.type==='password';input.type=visible?'text':'password';button.textContent=visible?'Hide':'Show';button.setAttribute('aria-label',visible?'Hide password':'Show password')}));
+    const admissionMode=document.getElementById('admission-mode'),totalFee=document.getElementById('total-fee');const standardFees={Management:'150000.00',Regular:'56000.00'};function updateFee(){totalFee.value=standardFees[admissionMode.value]||''}admissionMode.addEventListener('change',updateFee);updateFee();
+    const registrationForm=document.getElementById('student-form');registrationForm.addEventListener('submit',event=>{const password=registrationForm.elements.password,confirmation=registrationForm.elements.confirm_password;confirmation.setCustomValidity(password.value===confirmation.value?'':'Passwords do not match.');if(!registrationForm.reportValidity())event.preventDefault()});
+    registrationForm.elements.password.addEventListener('input',()=>registrationForm.elements.confirm_password.setCustomValidity(''));
+    registrationForm.elements.confirm_password.addEventListener('input',()=>registrationForm.elements.confirm_password.setCustomValidity(registrationForm.elements.password.value===registrationForm.elements.confirm_password.value?'':'Passwords do not match.'));
+  </script>
+</body>
+</html>

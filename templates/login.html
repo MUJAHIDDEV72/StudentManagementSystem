@@ -4,19 +4,117 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Student sign in | Student Portal</title>
   <style>
-    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17243a;background:#f3f6fb}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}.login-shell{width:min(100%,460px)}.brand{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:20px;color:#16365f;font-size:18px;font-weight:750}.brand-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#e4edfa;color:#2263a8}.brand-icon svg{width:22px;height:22px}.card{padding:30px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 12px 35px #19345210}.eyebrow{color:#2871b6;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.card h1{margin:5px 0 7px;font-size:26px;letter-spacing:-.035em}.sub{margin:0 0 22px;color:#77869a;font-size:14px}label{display:block;margin-top:15px;color:#506176;font-size:13px;font-weight:650}input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #ccd7e4;border-radius:9px;font:inherit}input:focus{outline:3px solid #d7e9fb;border-color:#4b8cc3}.password-wrap{display:block;position:relative}.password-wrap input{padding-right:72px}.toggle{position:absolute;right:6px;top:13px;width:auto;padding:6px 8px;border:0;background:transparent;color:#5e7188;font-size:11px;cursor:pointer}.submit{width:100%;margin-top:22px;padding:12px;border:0;border-radius:9px;background:#2367ae;color:#fff;font:inherit;font-weight:700;cursor:pointer}.submit:hover{background:#174f8c}.error{padding:11px 13px;margin-bottom:14px;border-radius:9px;color:#9c3037;background:#fff0f0;border:1px solid #f3d7d9;font-size:13px}.footer{margin-top:20px;text-align:center;color:#68788b;font-size:13px}.footer a{color:#2367ae;font-weight:700;text-decoration:none}.footer a:hover{text-decoration:underline}.hint{margin-top:16px;color:#91a0b1;text-align:center;font-size:11px}
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f5f5f7;background:#e9edf4;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 8% 12%,#dce6f5 0,transparent 34%),#edf1f7}
+    .auth-layout{display:grid;grid-template-columns:minmax(400px,.88fr) minmax(480px,1.12fr);width:min(1220px,100%);min-height:min(760px,calc(100vh - 56px));overflow:hidden;border:1px solid #d8deea;border-radius:25px;background:#1e2027;box-shadow:0 28px 75px rgba(24,35,57,.18);animation:enter .65s cubic-bezier(.2,.75,.25,1) both}
+    .login-panel{display:flex;flex-direction:column;justify-content:center;padding:clamp(38px,5vw,76px);background:linear-gradient(145deg,#22242b,#1c1e24 72%);color:#f8f8fa}
+    .brand{display:flex;align-items:center;gap:11px;margin-bottom:clamp(46px,8vh,84px);font-size:17px;font-weight:760;letter-spacing:-.02em}
+    .brand-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff0b;color:#b9c8e6}
+    .brand-icon svg{width:21px;height:21px}
+    .eyebrow{margin:0 0 12px;color:#b7a4e9;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    h1{margin:0;font-size:clamp(32px,4vw,43px);line-height:1.08;letter-spacing:-.045em}
+    .sub{max-width:380px;margin:13px 0 25px;color:#a5a7b2;font-size:14px;line-height:1.65}
+    .quote{margin:0 0 25px;padding:12px 14px;border:1px solid #ffffff12;border-left:3px solid #9a81d3;border-radius:3px 10px 10px 3px;background:#ffffff07;color:#c1c1cb;font-size:12px;line-height:1.55}
+    .quote-label{display:block;margin-bottom:3px;color:#c3b3ea;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .error{margin-bottom:14px;padding:11px 13px;border:1px solid #994951;border-radius:9px;background:#512c34;color:#ffd7d7;font-size:13px}
+    form{display:grid;gap:15px}
+    label{display:block;color:#d1d1d8;font-size:12px;font-weight:650}
+    input{width:100%;height:48px;margin-top:7px;padding:0 13px;border:0;border-bottom:1px solid #555761;border-radius:3px 3px 0 0;background:#282a31;color:#fff;font:inherit;transition:border-color .18s ease,background .18s ease}
+    input::placeholder{color:#8e909b}
+    input:focus{outline:0;border-bottom:2px solid #ae91e8;background:#2b2d35}
+    .password-wrap{display:block;position:relative}
+    .password-wrap input{padding-right:68px}
+    .toggle{position:absolute;right:5px;bottom:5px;width:auto;padding:8px;border:0;background:transparent;color:#b4a2dd;font-size:11px;cursor:pointer}
+    .submit{width:100%;min-height:48px;margin-top:7px;border:1px solid #9274ca;border-radius:9px;background:#8065b7;color:#fff;font:inherit;font-size:14px;font-weight:750;cursor:pointer;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+    .submit:hover{transform:translateY(-2px);background:#8d72c3;box-shadow:0 8px 18px #09090d45}
+    .submit:focus-visible,.toggle:focus-visible,.footer a:focus-visible{outline:3px solid #c8b5f0;outline-offset:3px}
+    .footer{margin-top:25px;color:#999ba5;text-align:center;font-size:12px}
+    .footer a{margin-left:4px;color:#c2acec;font-weight:750;text-decoration:none}
+    .footer a:hover{text-decoration:underline}
+    .hint{margin-top:25px;color:#777a86;text-align:center;font-size:10px;line-height:1.5}
+    .art-panel{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden;padding:clamp(34px,4.5vw,62px);background:radial-gradient(ellipse at 78% 6%,#9a82c2 0,transparent 36%),linear-gradient(145deg,#756296,#685588 55%,#625181);color:#f8f5ff}
+    .art-panel:before,.art-panel:after{position:absolute;z-index:-1;content:"";border:1px solid #ffffff12;border-radius:50%;pointer-events:none}
+    .art-panel:before{width:510px;height:510px;top:-235px;right:-125px;background:#c5b5e00b}
+    .art-panel:after{width:410px;height:410px;bottom:-230px;left:-170px;background:#d8c9f00b}
+    .art-heading{position:relative;z-index:1;max-width:520px;animation:fadeSlide .65s .14s both}
+    .art-heading .eyebrow{color:#e3d7fa}
+    .art-heading h2{max-width:500px;margin:0;font-size:clamp(34px,4vw,53px);line-height:1.02;letter-spacing:-.05em}
+    .art-heading p{margin:13px 0 0;color:#e5dff0;font-size:14px}
+    .study-art{position:relative;width:min(100%,560px);align-self:center;margin:10px 0 -14px;animation:artRise .8s .18s both}
+    .study-art svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 20px 20px rgba(30,24,44,.2))}
+    .float-shape{animation:drift 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+    .float-shape.delay{animation-delay:-2.5s}
+    .art-caption{position:absolute;right:0;bottom:6px;padding:9px 12px;border:1px solid #ffffff24;border-radius:10px;background:#51456e63;color:#eee8f9;font-size:10px;backdrop-filter:blur(8px)}
+    @keyframes enter{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes artRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @media(max-width:850px){body{padding:18px}.auth-layout{grid-template-columns:minmax(350px,.95fr) minmax(320px,1.05fr);min-height:calc(100vh - 36px)}.login-panel{padding:34px}.art-panel{padding:35px 28px}.art-heading h2{font-size:39px}}
+    @media(max-width:680px){body{display:block;padding:14px}.auth-layout{display:flex;min-height:0;flex-direction:column;width:min(100%,480px);margin:0 auto;border-radius:19px}.login-panel{padding:27px 24px 25px}.brand{margin-bottom:34px}.art-panel{min-height:310px;padding:27px 25px 18px}.art-heading h2{font-size:32px}.art-heading p{font-size:12px}.study-art{width:min(100%,330px);margin:0 auto -10px}.art-caption{right:0;bottom:3px}.hint{margin-top:17px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
-<body><main class="login-shell">
-  <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span>Student Portal</div>
-  <section class="card"><div class="eyebrow">Student account</div><h1>Welcome back</h1><p class="sub">Sign in to view your profile, marks, and attendance.</p>
-    {% if error_message %}<div class="error" role="alert">{{ error_message }}</div>{% endif %}
-    <form method="post" action="{% url 'login' %}">{% csrf_token %}
-      <label>Roll number<input name="roll_no" type="number" min="0" max="32767" autocomplete="username" required autofocus></label>
-      <label for="login-password">Password</label><span class="password-wrap"><input id="login-password" name="password" type="password" autocomplete="current-password" required><button class="toggle" type="button">Show</button></span>
-      <button class="submit" type="submit">Sign in</button>
-    </form>
-    <div class="footer">New here? <a href="{% url 'register' %}">Create a student account</a></div>
-  </section><div class="hint">Use the roll number and password you chose during registration.</div>
-</main><script>document.querySelector('.toggle').addEventListener('click',event=>{const input=document.getElementById('login-password'),visible=input.type==='password';input.type=visible?'text':'password';event.currentTarget.textContent=visible?'Hide':'Show'});</script></body>
+<body>
+  <main class="auth-layout">
+    <section class="login-panel" aria-labelledby="login-heading">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span><span>Student Portal</span></div>
+      <div class="eyebrow">Student account</div>
+      <h1 id="login-heading">Login</h1>
+      <p class="sub">Enter your account details to view your profile, marks, and attendance.</p>
+      <div class="quote"><span class="quote-label">A little motivation</span>&ldquo;{{ motivational_quote }}&rdquo;</div>
+      {% if error_message %}<div class="error" role="alert">{{ error_message }}</div>{% endif %}
+      <form method="post" action="{% url 'login' %}">{% csrf_token %}
+        <label for="roll-number">Roll number<input id="roll-number" name="roll_no" type="number" min="0" max="32767" autocomplete="username" required autofocus></label>
+        <label for="login-password">Password</label><span class="password-wrap"><input id="login-password" name="password" type="password" autocomplete="current-password" required><button class="toggle" type="button" aria-controls="login-password" aria-label="Show password">Show</button></span>
+        <button class="submit" type="submit">Login</button>
+      </form>
+      <div class="footer">New here?<a href="{% url 'register' %}">Create a student account</a></div>
+      <div class="hint">Use the roll number and password you chose during registration.</div>
+    </section>
+    <aside class="art-panel" aria-label="Students learning together">
+      <div class="art-heading"><div class="eyebrow">Learn · grow · achieve</div><h2>Welcome to student portal</h2><p>Login to access your account.</p></div>
+      <figure class="study-art">
+        <svg viewBox="0 0 620 520" role="img" aria-labelledby="study-title study-desc">
+          <title id="study-title">Academic dashboard illustration</title><desc id="study-desc">A clean flat illustration of a student portal dashboard with an academic progress chart, attendance ring, and assessment summary.</desc>
+          <defs><linearGradient id="dashScreen" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fbf9fd"/><stop offset="1" stop-color="#e9e2f1"/></linearGradient><linearGradient id="purpleBar" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#a995c8"/><stop offset="1" stop-color="#786595"/></linearGradient></defs>
+          <path d="M0 140c90-50 174 4 182 88 8 78-42 114-84 166-36 44-35 96-24 126H0z" fill="#c8b6e51a"/><path d="M620 63c-77 14-98 82-76 133 21 50 70 64 76 113z" fill="#d2c3e91a"/>
+          <circle class="float-shape" cx="92" cy="121" r="5" fill="#eee7f68c"/><circle class="float-shape delay" cx="543" cy="93" r="6" fill="#eee7f68c"/>
+          <!-- Main academic dashboard panel -->
+          <rect x="91" y="96" width="438" height="342" rx="18" fill="#302a3b" opacity=".18"/>
+          <rect x="78" y="78" width="438" height="342" rx="16" fill="url(#dashScreen)" stroke="#28252e" stroke-width="3"/>
+          <path d="M94 78h406a16 16 0 0 1 16 16v27H78V94a16 16 0 0 1 16-16z" fill="#f5f1f8" stroke="#28252e" stroke-width="3"/>
+          <circle cx="99" cy="96" r="4" fill="#786595"/><circle cx="113" cy="96" r="4" fill="#b4a3cb"/><circle cx="127" cy="96" r="4" fill="#d0c4df"/>
+          <rect x="158" y="90" width="127" height="11" rx="5.5" fill="#d9d1e4"/>
+          <!-- summary metric cards -->
+          <rect x="101" y="137" width="117" height="54" rx="9" fill="#fff" stroke="#d7cfdf" stroke-width="1.5"/>
+          <rect x="229" y="137" width="117" height="54" rx="9" fill="#fff" stroke="#d7cfdf" stroke-width="1.5"/>
+          <rect x="357" y="137" width="140" height="54" rx="9" fill="#fff" stroke="#d7cfdf" stroke-width="1.5"/>
+          <circle cx="119" cy="155" r="5" fill="#8c78aa"/><path d="M132 153h68m-68 12h43" stroke="#827b8b" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="247" cy="155" r="5" fill="#b19bc8"/><path d="M260 153h68m-68 12h45" stroke="#827b8b" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="375" cy="155" r="5" fill="#9180ad"/><path d="M388 153h88m-88 12h55" stroke="#827b8b" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- assessment trend chart -->
+          <rect x="101" y="204" width="250" height="192" rx="11" fill="#fff" stroke="#d7cfdf" stroke-width="1.5"/>
+          <path d="M120 233h91m-91 12h60" stroke="#766e80" stroke-width="3" stroke-linecap="round"/>
+          <path d="M122 358h209M122 326h209M122 294h209M122 262h209" stroke="#e7e1ec" stroke-width="1.5"/>
+          <path d="M142 346v-43h21v43zm42 0v-70h21v70zm42 0v-54h21v54zm42 0v-94h21v94zm42 0v-78h21v78z" fill="url(#purpleBar)"/>
+          <path d="M139 280l53-31 47 14 52-32 42 10" fill="none" stroke="#4f4858" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="192" cy="249" r="4" fill="#a18bbd"/><circle cx="239" cy="263" r="4" fill="#a18bbd"/><circle cx="291" cy="231" r="4" fill="#a18bbd"/><circle cx="333" cy="241" r="4" fill="#a18bbd"/>
+          <!-- attendance ring and semester progress -->
+          <rect x="363" y="204" width="134" height="192" rx="11" fill="#fff" stroke="#d7cfdf" stroke-width="1.5"/>
+          <path d="M382 232h85m-85 12h54" stroke="#766e80" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="430" cy="310" r="43" fill="none" stroke="#e6e0eb" stroke-width="12"/>
+          <circle cx="430" cy="310" r="43" fill="none" stroke="#81709b" stroke-width="12" stroke-dasharray="198 272" stroke-linecap="round" transform="rotate(-90 430 310)"/>
+          <circle cx="430" cy="310" r="25" fill="#f7f4fa"/><path d="M414 311h32m-26 8h20" stroke="#756d7e" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M383 371h94" stroke="#ded7e7" stroke-width="5" stroke-linecap="round"/><path d="M383 371h66" stroke="#a48fbf" stroke-width="5" stroke-linecap="round"/>
+          <!-- understated footer controls and desk-like base -->
+          <path d="M52 449h518" stroke="#eee8f5" stroke-width="9" stroke-linecap="round"/>
+          <rect x="153" y="459" width="217" height="12" rx="6" fill="#d7cce5" opacity=".72"/>
+          <path d="M477 350c-9-22-7-39 5-53 11 15 12 29 7 43m8-5c3-24 14-39 31-47 2 19-5 34-22 48" fill="#ede8f4" stroke="#28252e" stroke-width="2.3" stroke-linejoin="round"/><path d="M486 373l8-39m11 38 14-39" stroke="#28252e" stroke-width="2.3"/>
+        </svg>
+      </figure>
+    </aside>
+  </main>
+  <script>document.querySelector('.toggle').addEventListener('click',event=>{const input=document.getElementById('login-password'),visible=input.type==='password';input.type=visible?'text':'password';event.currentTarget.textContent=visible?'Hide':'Show';event.currentTarget.setAttribute('aria-label',visible?'Hide password':'Show password')});</script>
+</body>
 </html>

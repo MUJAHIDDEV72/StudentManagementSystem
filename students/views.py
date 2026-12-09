@@ -1,26 +1,231 @@
 import json
-from datetime import date
+import logging
+import random
+import re
+import secrets
+from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
-from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout, update_session_auth_hash
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
+from django.conf import settings
+from django.contrib import messages
+from django.core.mail import send_mail
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils import timezone
 
-from .models import AssessmentMark, Attendance, Mark, Student, StudentAccount, Subject
+from .models import Announcement, AssessmentMark, Attendance, Complaint, FacultyFeedback, Mark, Student, StudentAccount, Subject, TeacherAccount
+
+MOTIVATIONAL_QUOTES = (
+    "Small steps every day lead to remarkable progress.",
+    "Your effort today is building the opportunities of tomorrow.",
+    "Stay curious, keep learning, and trust your progress.",
+    "Every challenge is a chance to grow stronger.",
+    "Consistency turns goals into achievements.",
+)
+
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+# Temporary display date requested for the semester exam; update when the official date is known.
+DEFAULT_SEMESTER_EXAM_DATE = date(2027, 1, 20)
+TIMETABLE_LINE = re.compile(
+    r"^\s*(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s*[|,]\s*"
+    r"(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})\s*[|,]\s*(.+?)\s*$",
+    re.IGNORECASE,
+)
+
+
+def next_period_from_timetable(announcement, now=None):
+    """Read timetable rows formatted as: Monday | 09:00-10:00 | Python."""
+    if not announcement:
+        return None
+    now = now or timezone.localtime()
+    periods = []
+    for line in announcement.description.splitlines():
+        match = TIMETABLE_LINE.match(line)
+        if not match:
+            continue
+        weekday, start_text, end_text, subject = match.groups()
+        try:
+            start = datetime.strptime(start_text, "%H:%M").time()
+            end = datetime.strptime(end_text, "%H:%M").time()
+        except ValueError:
+            continue
+        if start >= end:
+            continue
+        periods.append((WEEKDAYS.index(weekday.title()), start, end, subject.strip()))
+
+    if not periods:
+        return None
+
+    today_index = now.weekday()
+    now_time = now.time().replace(tzinfo=None)
+    todays = sorted((start, end, subject) for day, start, end, subject in periods if day == today_index)
+    current_end = next((end for start, end, _ in todays if start <= now_time < end), None)
+    candidates = []
+    for offset in range(7):
+        day_index = (today_index + offset) % 7
+        day_periods = sorted((start, end, subject) for day, start, end, subject in periods if day == day_index)
+        for start, end, subject in day_periods:
+            if offset == 0:
+                threshold = current_end if current_end is not None else now_time
+                if start < threshold or (current_end is None and start <= threshold):
+                    continue
+            candidates.append((offset, start, subject))
+        if candidates:
+            offset, start, subject = candidates[0]
+            day_label = "Today" if offset == 0 else "Tomorrow" if offset == 1 else (now.date() + timedelta(days=offset)).strftime("%A")
+            return {"subject": subject, "when": f"{day_label} · {datetime.combine(now.date(), start).strftime('%I:%M %p').lstrip('0')}"}
+    return None
+
+
+def motivational_quote():
+    return random.choice(MOTIVATIONAL_QUOTES)
 
 
 def registration_response(request, error_message=None, status=200):
     fields = ("roll_no", "name", "admission_mode", "total_fee", "fee_paid")
     values = {field: request.POST.get(field, "") for field in fields}
-    return render(request, "index.html", {"values": values, "error_message": error_message}, status=status)
+    return render(request, "index.html", {"values": values, "error_message": error_message, "motivational_quote": motivational_quote()}, status=status)
+
+
+def home(request):
+    return render(request, "role_select.html")
+
+
+def teacher_placeholder(request):
+    if request.user.is_authenticated:
+        try:
+            request.user.teacher_account
+            return redirect("teacher-dashboard")
+        except TeacherAccount.DoesNotExist:
+            pass
+    return redirect("teacher-login")
+
+
+@require_http_methods(["GET", "POST"])
+def teacher_signup(request):
+    error_message = None
+    if request.method == "POST":
+        step = request.POST.get("step", "send_code")
+        if step == "verify_code":
+            pending = request.session.get("teacher_signup_pending")
+            code = request.POST.get("verification_code", "").strip()
+            if not pending or pending.get("expires", 0) < timezone.now().timestamp():
+                request.session.pop("teacher_signup_pending", None)
+                error_message = "Your verification code expired. Start sign-up again."
+            elif pending.get("attempts", 0) >= 5:
+                request.session.pop("teacher_signup_pending", None)
+                error_message = "Too many incorrect codes. Start sign-up again."
+            elif not check_password(code, pending["code_hash"]):
+                pending["attempts"] = pending.get("attempts", 0) + 1
+                request.session["teacher_signup_pending"] = pending
+                error_message = "That verification code is incorrect. Please try again."
+            else:
+                email = pending["email"]
+                if email not in settings.TEACHER_EMAILS:
+                    request.session.pop("teacher_signup_pending", None)
+                    error_message = "This email is no longer on the approved teacher list."
+                else:
+                    try:
+                        with transaction.atomic():
+                            user = User.objects.create(
+                                username=email,
+                                email=email,
+                                first_name=pending["name"][:150],
+                                password=pending["password_hash"],
+                                is_staff=True,
+                            )
+                            TeacherAccount.objects.create(user=user)
+                        request.session.pop("teacher_signup_pending", None)
+                        auth_login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+                        return redirect("teacher-dashboard")
+                    except IntegrityError:
+                        error_message = "An account already exists for this email. Please sign in."
+        elif step == "send_code":
+            name = request.POST.get("name", "").strip()
+            email = request.POST.get("email", "").strip().casefold()
+            password = request.POST.get("password", "")
+            confirm_password = request.POST.get("confirm_password", "")
+            if email not in settings.TEACHER_EMAILS:
+                error_message = "This email address is not on the approved teacher list. Contact the project owner."
+            elif not name or len(name) > 150:
+                error_message = "Enter your name (up to 150 characters)."
+            elif password != confirm_password:
+                error_message = "The passwords do not match."
+            elif User.objects.filter(username=email).exists():
+                error_message = "An account already exists for this email. Please sign in."
+            else:
+                candidate_user = User(username=email, email=email, first_name=name)
+                try:
+                    validate_password(password, user=candidate_user)
+                    code = f"{secrets.randbelow(1_000_000):06d}"
+                    send_mail(
+                        "Your Student Portal teacher verification code",
+                        f"Your teacher sign-up verification code is {code}. It expires in 10 minutes.",
+                        settings.DEFAULT_FROM_EMAIL,
+                        [email],
+                        fail_silently=False,
+                    )
+                    request.session["teacher_signup_pending"] = {
+                        "name": name,
+                        "email": email,
+                        "password_hash": make_password(password),
+                        "code_hash": make_password(code),
+                        "expires": timezone.now().timestamp() + 600,
+                        "attempts": 0,
+                    }
+                    return render(request, "teacher_signup.html", {"verification_sent": True, "email": email, "motivational_quote": motivational_quote()})
+                except ValidationError as exc:
+                    error_message = " ".join(exc.messages)
+                except Exception:
+                    logging.getLogger(__name__).exception("Teacher signup verification email failed")
+                    error_message = "We could not send the verification email. Check the email settings and try again."
+        else:
+            error_message = "Invalid teacher sign-up request."
+    return render(request, "teacher_signup.html", {"error_message": error_message, "motivational_quote": motivational_quote()})
+
+
+@require_http_methods(["GET", "POST"])
+def teacher_login(request):
+    error_message = None
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().casefold()
+        password = request.POST.get("password", "")
+        user = authenticate(request, username=email, password=password)
+        if user:
+            try:
+                user.teacher_account
+                auth_login(request, user)
+                return redirect("teacher-dashboard")
+            except TeacherAccount.DoesNotExist:
+                pass
+        error_message = "Email or password is incorrect, or this is not a teacher account."
+    return render(request, "teacher_login.html", {"error_message": error_message, "motivational_quote": motivational_quote()})
+
+
+@login_required(login_url="teacher-login")
+def teacher_dashboard(request):
+    try:
+        request.user.teacher_account
+    except TeacherAccount.DoesNotExist:
+        return redirect("teacher-login")
+    return render(request, "teacher_dashboard.html", {
+        "student_count": Student.objects.count(),
+        "announcement_count": Announcement.objects.count(),
+        "complaint_count": Complaint.objects.count(),
+        "feedback_count": FacultyFeedback.objects.count(),
+        "motivational_quote": motivational_quote(),
+    })
 
 
 @require_http_methods(["GET", "POST"])
@@ -117,13 +322,46 @@ def student_login(request):
                 return redirect("student-page", pk=account.student_id)
         error_message = "Roll number or password is incorrect. Please try again."
 
-    return render(request, "login.html", {"error_message": error_message}, status=400 if error_message else 200)
+    return render(request, "login.html", {"error_message": error_message, "motivational_quote": motivational_quote()}, status=400 if error_message else 200)
 
 
 @require_http_methods(["POST"])
 def student_logout(request):
     auth_logout(request)
     return redirect("home")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def student_profile(request):
+    account = user_student_account(request.user)
+    if account is None:
+        return redirect("home")
+
+    error_message = None
+    if request.method == "POST":
+        current_password = request.POST.get("current_password", "")
+        new_password = request.POST.get("new_password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+        if not request.user.check_password(current_password):
+            error_message = "Your current password is incorrect."
+        elif new_password != confirm_password:
+            error_message = "The new passwords do not match."
+        else:
+            try:
+                validate_password(new_password, user=request.user)
+                request.user.set_password(new_password)
+                request.user.save(update_fields=["password"])
+                update_session_auth_hash(request, request.user)
+                messages.success(request, "Your password was changed successfully.")
+                return redirect("student-profile")
+            except ValidationError as exc:
+                error_message = " ".join(exc.messages)
+
+    return render(request, "student_profile.html", {
+        "student": account.student,
+        "error_message": error_message,
+    })
 
 
 def user_student_account(user):
@@ -220,6 +458,18 @@ def student_page(request, pk):
             "percentage": round(month_data["present"] * 100 / month_data["total"], 1),
         })
     attendance_page = Paginator(attendance, 5).get_page(request.GET.get("attendance_page", 1))
+    announcements = Announcement.objects.order_by("-posted_on", "-id")
+    upcoming_exam = Announcement.objects.filter(
+        category="exam_update",
+        event_date__gte=date.today(),
+    ).order_by("event_date", "posted_on").first()
+    exam_title = upcoming_exam.title if upcoming_exam else "Semester exam"
+    exam_date = upcoming_exam.event_date if upcoming_exam else DEFAULT_SEMESTER_EXAM_DATE
+    if exam_date < date.today():
+        exam_date = None
+    timetable = Announcement.objects.filter(category="timetable").order_by("-posted_on", "-id").first()
+    next_period = next_period_from_timetable(timetable)
+    exam_days_remaining = (exam_date - date.today()).days if exam_date else None
     return render(request, "student_detail.html", {
         "student": details,
         "year_sections": year_sections,
@@ -227,13 +477,97 @@ def student_page(request, pk):
         "marks_average": marks_average,
         "present_count": present_count,
         "attendance_rate": attendance_rate,
+        "days_to_75": max(0, 3 * len(attendance) - 4 * present_count),
+        "days_to_90": max(0, 9 * len(attendance) - 10 * present_count),
         "absent_count": len(attendance) - present_count,
         "attendance_color": attendance_color,
         "attendance_level": attendance_level,
         "monthly_attendance": monthly_attendance,
         "attendance_page": attendance_page,
+        "announcements": announcements,
+        "upcoming_exam": upcoming_exam,
+        "exam_title": exam_title,
+        "exam_date": exam_date,
+        "exam_days_remaining": exam_days_remaining,
+        "next_period": next_period,
+        "announcement_categories": Announcement.CATEGORY_CHOICES,
         "fee_balance": Decimal(details["total_fee"]) - Decimal(details["fee_paid"]),
+        "fee_paid_percentage": min(100, round(Decimal(details["fee_paid"]) * 100 / Decimal(details["total_fee"]))) if Decimal(details["total_fee"]) > 0 else 0,
+        "motivational_quote": motivational_quote(),
     })
+
+
+@login_required(login_url="login")
+@require_http_methods(["POST"])
+def submit_complaint(request):
+    account = user_student_account(request.user)
+    if account is None:
+        return error("A student account is required to submit a complaint.", 403)
+    content = request.POST.get("content", "").strip()
+    if len(content) < 100:
+        messages.error(request, "Please write at least 100 characters so the complaint has enough detail.")
+        return redirect(f"{reverse('student-page', kwargs={'pk': account.student_id})}#panel-complaints")
+    if len(content) > 5000:
+        messages.error(request, "The complaint must be 5,000 characters or fewer.")
+        return redirect(f"{reverse('student-page', kwargs={'pk': account.student_id})}#panel-complaints")
+
+    complaint = Complaint.objects.create(student=account.student, content=content)
+    email_sent = False
+    if settings.TEACHER_EMAIL and settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD:
+        subject = f"Student complaint from {account.student.name} (roll {account.student.roll_no})"
+        body_text = (
+            f"Student: {account.student.name}\n"
+            f"Roll number: {account.student.roll_no}\n"
+            f"Submitted: {complaint.submitted_at:%Y-%m-%d %H:%M}\n\n"
+            f"Complaint:\n{content}"
+        )
+        try:
+            email_sent = send_mail(
+                subject,
+                body_text,
+                settings.DEFAULT_FROM_EMAIL,
+                [settings.TEACHER_EMAIL],
+                fail_silently=False,
+            ) == 1
+        except Exception:
+            logging.getLogger(__name__).exception("Complaint email delivery failed for complaint_id=%s", complaint.pk)
+
+    complaint.email_sent = email_sent
+    complaint.save(update_fields=("email_sent",))
+    if email_sent:
+        messages.success(request, "Your complaint was submitted and emailed to the teacher.")
+    else:
+        messages.warning(request, "Your complaint was saved, but email delivery is not configured or could not be confirmed.")
+    return redirect(f"{reverse('student-page', kwargs={'pk': account.student_id})}#panel-complaints")
+
+
+@login_required(login_url="login")
+@require_http_methods(["POST"])
+def submit_feedback(request):
+    account = user_student_account(request.user)
+    if account is None:
+        return error("A student account is required to submit faculty feedback.", 403)
+    faculty_name = request.POST.get("faculty_name", "").strip()
+    comments = request.POST.get("comments", "").strip()
+    try:
+        rating = int(request.POST.get("rating", ""))
+    except ValueError:
+        rating = 0
+    if not faculty_name or len(faculty_name) > 100:
+        messages.error(request, "Enter the faculty member's name (up to 100 characters).")
+    elif rating not in {1, 2, 3, 4, 5}:
+        messages.error(request, "Choose a rating from 1 to 5 stars.")
+    elif len(comments) > 2000:
+        messages.error(request, "Feedback comments must be 2,000 characters or fewer.")
+    else:
+        FacultyFeedback.objects.create(
+            student=account.student,
+            faculty_name=faculty_name,
+            rating=rating,
+            comments=comments,
+        )
+        messages.success(request, "Thank you. Your faculty feedback has been submitted.")
+    return redirect(f"{reverse('student-page', kwargs={'pk': account.student_id})}#panel-feedback")
 
 
 def body(request):

@@ -2,11 +2,18 @@ from django.urls import path
 from students import views
 
 urlpatterns = [
-    path("", views.student_login, name="home"),
+    path("", views.home, name="home"),
+    path("teacher/", views.teacher_placeholder, name="teacher-placeholder"),
+    path("teacher/register/", views.teacher_signup, name="teacher-register"),
+    path("teacher/login/", views.teacher_login, name="teacher-login"),
+    path("teacher/dashboard/", views.teacher_dashboard, name="teacher-dashboard"),
     path("register/", views.register_student, name="register"),
     path("login/", views.student_login, name="login"),
     path("logout/", views.student_logout, name="logout"),
+    path("student/profile/", views.student_profile, name="student-profile"),
     path("students/<int:pk>/", views.student_page, name="student-page"),
+    path("complaints/submit/", views.submit_complaint, name="complaint-submit"),
+    path("feedback/submit/", views.submit_feedback, name="feedback-submit"),
     path("api/students/", views.students_collection, name="students"),
     path("api/students/<int:pk>/", views.student_detail, name="student-detail"),
     path("api/subjects/", views.subjects_collection, name="subjects"),

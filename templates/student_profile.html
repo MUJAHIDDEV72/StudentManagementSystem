@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My profile | Student Portal</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17243a;background:#f3f6fb}*{box-sizing:border-box}body{margin:0;min-height:100vh}.wrap{width:min(760px,calc(100% - 32px));margin:48px auto}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{display:flex;align-items:center;gap:10px;color:#173b66;font-weight:750;font-size:17px}.icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#e4edfa;color:#2263a8}.icon svg{width:21px;height:21px}.back{color:#2868a8;text-decoration:none;font-weight:650;font-size:14px}.card{padding:26px;background:#fff;border:1px solid #e1e9f3;border-radius:18px;box-shadow:0 12px 35px #243d5c0e;margin-bottom:18px}h1{margin:0 0 7px;font-size:25px;letter-spacing:-.035em}p{margin:0;color:#718198;font-size:14px;line-height:1.6}.identity{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}.field{padding:15px 16px;border-radius:12px;background:#f6f8fc;border:1px solid #e8eef5}.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8594a8;font-weight:750}.value{margin-top:6px;font-size:17px;font-weight:700;color:#263d5d}.security-note{margin-top:14px;padding:13px 15px;border-radius:11px;background:#edf4fc;color:#526b88;font-size:13px;line-height:1.55}.messages,.error{padding:12px 14px;border-radius:10px;background:#eaf8f0;color:#16794f;margin:15px 0;font-size:14px}.error{background:#fff0f0;color:#b4232e}form{display:grid;gap:13px;margin-top:20px}label{font-size:13px;font-weight:700;color:#435a77}input{width:100%;height:46px;padding:0 13px;border:1px solid #cfdbea;border-radius:10px;font:inherit;color:#17243a}input:focus{outline:3px solid #d9eafe;border-color:#5b9ce0}.submit,.logout{min-height:45px;padding:10px 16px;border:0;border-radius:10px;background:#2469ae;color:#fff;font:inherit;font-weight:700;cursor:pointer}.submit:hover{background:#1d5c9a}.form-actions{display:flex;align-items:center;gap:12px;margin-top:3px}.logout{background:#fff;color:#586b82;border:1px solid #d9e2ed}.logout:hover{background:#f2f6fb}.logout-form{margin:0}.actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px}@media(max-width:560px){.wrap{margin:24px auto}.card{padding:20px}.identity{grid-template-columns:1fr}.top{align-items:flex-start;gap:12px}}
+  </style>
+</head>
+<body><main class="wrap">
+  <header class="top"><div class="brand"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>My profile</div><a class="back" href="{% url 'student-page' student.id %}">← Back to dashboard</a></header>
+  <section class="card"><h1>Account details</h1><p>Your student identifier and account security settings.</p>
+    <div class="identity"><div class="field"><div class="label">Student name</div><div class="value">{{ student.name }}</div></div><div class="field"><div class="label">Roll number</div><div class="value">{{ student.roll_no }}</div></div></div>
+    <div class="security-note"><strong>Password privacy:</strong> Your current password is securely stored as a hash and cannot be displayed. You can change it below by confirming your current password.</div>
+  </section>
+  <section class="card"><h1>Change password</h1><p>Choose a new password you have not used elsewhere.</p>
+    {% if messages %}{% for message in messages %}<div class="messages" role="status">{{ message }}</div>{% endfor %}{% endif %}
+    {% if error_message %}<div class="error" role="alert">{{ error_message }}</div>{% endif %}
+    <form method="post" action="{% url 'student-profile' %}">{% csrf_token %}
+      <div><label for="current-password">Current password</label><input id="current-password" name="current_password" type="password" autocomplete="current-password" required></div>
+      <div><label for="new-password">New password</label><input id="new-password" name="new_password" type="password" autocomplete="new-password" required></div>
+      <div><label for="confirm-password">Confirm new password</label><input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" required></div>
+      <div class="form-actions"><button class="submit" type="submit">Save new password</button></div>
+    </form>
+    <div class="actions"><span></span><form class="logout-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit">Sign out</button></form></div>
+  </section>
+</main></body></html>

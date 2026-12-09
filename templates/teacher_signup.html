@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Teacher sign up | Student Portal</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17243a;background:#f3f6fb}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}.shell{width:min(100%,500px)}.brand{text-align:center;margin-bottom:20px;color:#16365f;font-size:18px;font-weight:750}.card{padding:30px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 12px 35px #19345210}.tag{color:#2871b6;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.card h1{margin:5px 0 7px;font-size:26px}.sub,.hint{color:#77869a;font-size:14px;line-height:1.6}.sub{margin:0 0 18px}.hint{padding:12px;border-radius:9px;background:#f3f7fc;font-size:12px}.error{padding:11px 13px;margin-bottom:14px;border-radius:9px;color:#9c3037;background:#fff0f0;border:1px solid #f3d7d9;font-size:13px}label{display:block;margin-top:15px;color:#506176;font-size:13px;font-weight:650}input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #ccd7e4;border-radius:9px;font:inherit}.password-wrap{position:relative}.password-wrap input{padding-right:70px}.show-password{position:absolute;right:7px;top:12px;padding:6px 8px;border:0;background:transparent;color:#526b87;font:inherit;font-size:12px;cursor:pointer}.quote{margin:12px 0;padding:12px 14px;border-left:3px solid #80b4e4;border-radius:0 9px 9px 0;background:#f4f9ff;color:#56708b;font-size:12px;line-height:1.6}.match-message{min-height:18px;margin-top:5px;font-size:12px}.match-message.good{color:#16845a}.match-message.bad{color:#ad414a}.submit{width:100%;margin-top:22px;padding:12px;border:0;border-radius:9px;background:#2367ae;color:#fff;font:inherit;font-weight:700;cursor:pointer}.foot{margin-top:20px;text-align:center;color:#68788b;font-size:13px}.foot a,.back{color:#2367ae;font-weight:700;text-decoration:none}.back{display:block;margin-top:18px;text-align:center;font-size:13px}
+  body{background:radial-gradient(ellipse at 12% 7%,#e4efff 0,transparent 37%),radial-gradient(ellipse at 90% 88%,#eaf7ef 0,transparent 32%),#f5f8fc}.card{position:relative;overflow:hidden;padding:34px;border-color:#e2eaf4;border-radius:22px;box-shadow:0 22px 60px rgba(40,65,99,.09)}.card:before{content:"";position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#5a83d9,#a38be8,#a9d985)}.quote{border:1px solid #e7edf5;border-left:3px solid #8e83df;background:linear-gradient(100deg,#f5f7ff,#f7fbff);border-radius:5px 12px 12px 5px;padding:14px 16px}.submit{border-radius:11px;background:linear-gradient(100deg,#3976c5,#557fce);box-shadow:0 8px 17px #497ac52b}
+
+</style>
+</head>
+<body><main class="shell"><div class="brand">Student Portal</div><section class="card">
+  <div class="tag">Teacher account</div>
+  <h1>{% if verification_sent %}Verify your email{% else %}Create teacher account{% endif %}</h1>
+  <p class="sub">{% if verification_sent %}Enter the six-digit code sent to {{ email }}. The code expires in 10 minutes.{% else %}Create a separate password for this portal.{% endif %}</p>
+  <div class="hint">Teacher sign-up is limited to email addresses approved by the project owner. You must be able to open that email inbox. This is not your email password.</div>
+  <div class="quote">“{{ motivational_quote }}”</div>
+  {% if error_message %}<div class="error" role="alert">{{ error_message }}</div>{% endif %}
+  {% if verification_sent %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="step" value="verify_code">
+      <label>Email verification code<input name="verification_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label>
+      <button class="submit" type="submit">Verify and create account</button>
+    </form>
+  {% else %}
+    <form method="post" id="teacher-signup-form">{% csrf_token %}<input type="hidden" name="step" value="send_code">
+      <label>Full name<input name="name" maxlength="150" autocomplete="name" required></label>
+      <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+      <label>Create password<div class="password-wrap"><input id="teacher-password" name="password" type="password" autocomplete="new-password" required><button class="show-password" type="button" data-target="teacher-password">Show</button></div></label>
+      <label>Confirm password<div class="password-wrap"><input id="teacher-confirm-password" name="confirm_password" type="password" autocomplete="new-password" required><button class="show-password" type="button" data-target="teacher-confirm-password">Show</button></div><div class="match-message" id="password-match" aria-live="polite"></div></label>
+      <button class="submit" type="submit">Send verification code</button>
+    </form>
+  {% endif %}
+  <p class="foot">Already registered? <a href="{% url 'teacher-login' %}">Sign in</a></p>
+  <a class="back" href="{% url 'home' %}">← Choose a different role</a>
+</section></main>
+<script>
+document.querySelectorAll('.show-password').forEach(button=>button.addEventListener('click',()=>{const field=document.getElementById(button.dataset.target),show=field.type==='password';field.type=show?'text':'password';button.textContent=show?'Hide':'Show'}));
+const first=document.getElementById('teacher-password'),confirmField=document.getElementById('teacher-confirm-password'),match=document.getElementById('password-match'),form=document.getElementById('teacher-signup-form');
+function updateMatch(){if(!first||!confirmField||!match)return;const hasBoth=first.value.length>0&&confirmField.value.length>0;const same=first.value===confirmField.value;match.textContent=hasBoth?(same?'Passwords match.':'Passwords do not match yet.'):'';match.className='match-message'+(hasBoth?(same?' good':' bad'):'')}
+if(first&&confirmField){first.addEventListener('input',updateMatch);confirmField.addEventListener('input',updateMatch)}
+if(form)form.addEventListener('submit',event=>{if(first.value!==confirmField.value){event.preventDefault();updateMatch();confirmField.focus()}});
+</script></body></html>
