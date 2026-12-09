@@ -1,7 +1,141 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher dashboard | Student Portal</title><style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17243a;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1000px;margin:40px auto;padding:0 20px}.top{display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:16px;background:#173b66;color:#fff}.top h1{margin:0;font-size:25px}.top p{margin:5px 0 0;color:#dbe8f7}.logout{padding:10px 14px;border:1px solid #ffffff6b;border-radius:8px;color:white;text-decoration:none;font-size:13px}.card{margin-top:20px;padding:26px;border:1px solid #e0e7ef;border-radius:16px;background:white}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{padding:17px;border:1px solid #e7edf4;border-radius:12px;background:#fbfcfe}.stat span{display:block;color:#718198;font-size:12px}.stat strong{display:block;margin-top:7px;color:#1c4775;font-size:25px}.note{color:#718198;line-height:1.6}.quote{margin-top:15px;padding:13px 15px;border-left:3px solid #80b4e4;border-radius:0 9px 9px 0;background:#f4f9ff;color:#56708b;font-size:13px}.pending{padding:12px;border-radius:9px;background:#f2f7fd;color:#4d6683;font-size:13px}@media(max-width:650px){.wrap{margin:20px auto}.top{align-items:flex-start;gap:15px}.grid{grid-template-columns:repeat(2,1fr)}}
-body{background:radial-gradient(ellipse at 5% 0%,#e5f0ff 0,transparent 38%),#f5f8fc}.wrap{max-width:1180px;margin:28px auto}.top{padding:26px 30px;border-color:#dce8f5;border-radius:21px;background:linear-gradient(115deg,#e7f1ff,#f9fbff 65%,#eff8f3);box-shadow:0 14px 36px #2549720d}.top h1{font-size:29px;color:#1b3b63}.top p{color:#647c98}.card{border-color:#e1e9f3;border-radius:18px;box-shadow:0 12px 30px rgba(36,61,92,.05)}.stat{position:relative;overflow:hidden;padding:20px;border-radius:15px;background:linear-gradient(145deg,#fff,#f8fbff);transition:transform .18s ease,box-shadow .18s ease}.stat:hover{transform:translateY(-3px);box-shadow:0 12px 24px #34577913}.stat:before{content:"";display:block;width:28px;height:3px;margin-bottom:14px;border-radius:6px;background:linear-gradient(90deg,#537ed0,#a38be8)}.stat:nth-child(2):before{background:linear-gradient(90deg,#8c70dc,#c5aaf1)}.stat:nth-child(3):before{background:linear-gradient(90deg,#63ad89,#a6d9b5)}.stat:nth-child(4):before{background:linear-gradient(90deg,#e2ad52,#f0d28a)}.quote{border-left-color:#8e83df;background:linear-gradient(100deg,#f5f7ff,#f7fbff)}@keyframes softRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}.top,.card{animation:softRise .42s ease both}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Teacher dashboard | Student Portal</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d3554;background:#edf2f8;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 4% 0%,#e5efff 0,transparent 34%),#edf2f8}
+    .wrap{width:min(1320px,100%);margin:26px auto;padding:0 26px 44px}
+    .hero{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;overflow:hidden;padding:28px 32px;border-left:4px solid #6c8de0;border-radius:20px;background:linear-gradient(108deg,#e5efff,#f8faff 64%,#eef8f1);box-shadow:0 12px 30px #23466d0d;animation:rise .4s ease both}
+    .hero:after{position:absolute;z-index:0;top:-145px;right:50px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#d9e6ff,transparent 70%);content:"";pointer-events:none}
+    .hero-copy,.hero-actions{position:relative;z-index:1}
+    h1{margin:0;color:#18375e;font-size:clamp(27px,3.4vw,38px);letter-spacing:-.04em}
+    .welcome{margin:6px 0 16px;color:#687f9a;font-size:16px}
+    .search{display:flex;width:min(580px,100%);gap:9px}
+    .search input{min-width:0;flex:1;height:44px;padding:0 14px;border:1px solid #d6e2f0;border-radius:10px;background:#fff;color:#243a57;font:inherit;font-size:14px;box-shadow:0 4px 12px #25496e08}
+    .search input:focus{outline:3px solid #b9d7ff;border-color:#6a9bd2}
+    .search button,.logout{min-height:44px;padding:0 16px;border:1px solid #cbd9e9;border-radius:10px;background:#fff;color:#345b86;font:inherit;font-size:13px;font-weight:750;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+    .search button:hover,.logout:hover{transform:translateY(-2px);box-shadow:0 7px 16px #25496e15}
+    .hero-actions{display:flex;align-items:flex-start;gap:10px}
+    .logout{height:44px}
+    .quote{margin:20px 0 0;padding:14px 18px;border-left:3px solid #9582e8;border-radius:6px 12px 12px 6px;background:linear-gradient(100deg,#f7f7ff,#f8fbff);color:#56708d;font-size:14px;line-height:1.6;box-shadow:0 8px 22px #223d5d08;animation:rise .45s .05s ease both}
+    .card{margin-top:20px;padding:24px;border:1px solid #dfe8f3;border-radius:18px;background:#fff;box-shadow:0 12px 28px #233f620b;animation:rise .45s .1s ease both}
+    .section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 16px}
+    .section-heading h2{margin:0;color:#203b5d;font-size:22px;letter-spacing:-.025em}
+    .section-heading p{margin:5px 0 0;color:#71849b;font-size:13px;line-height:1.5}
+    .count{padding:8px 11px;border:1px solid #dce6f2;border-radius:999px;color:#527095;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .stat{position:relative;display:block;min-height:132px;padding:19px 20px;border:1px solid #e1e9f4;border-radius:15px;color:inherit;text-decoration:none;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+    .stat:hover,.stat:focus-visible{transform:translateY(-4px);border-color:#b6cce7;box-shadow:0 13px 24px #34577915;outline:none}
+    .stat:before{display:block;width:30px;height:3px;margin-bottom:13px;border-radius:6px;background:linear-gradient(90deg,#537ed0,#a38be8);content:""}
+    .stat:nth-child(2):before{background:linear-gradient(90deg,#8c70dc,#c5aaf1)}.stat:nth-child(3):before{background:linear-gradient(90deg,#63ad89,#a6d9b5)}.stat:nth-child(4):before{background:linear-gradient(90deg,#e2ad52,#f0d28a)}
+    .stat:nth-child(1){background:linear-gradient(145deg,#f0f6ff,#fff)}.stat:nth-child(2){background:linear-gradient(145deg,#f7f2ff,#fff)}.stat:nth-child(3){background:linear-gradient(145deg,#eff9f2,#fff)}.stat:nth-child(4){background:linear-gradient(145deg,#fff8ed,#fff)}
+    .stat span{display:block;color:#71849b;font-size:13px}.stat strong{display:block;margin-top:8px;color:#204873;font-size:30px;line-height:1}
+    .stat small{display:block;margin-top:10px;color:#71849b;font-size:11px}
+    .nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding-top:17px;border-top:1px solid #e7edf5}
+    .nav a{padding:9px 13px;border:1px solid #e0e8f2;border-radius:999px;background:#fbfcfe;color:#536c89;text-decoration:none;font-size:12px;font-weight:730;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
+    .nav a:hover{transform:translateY(-1px);border-color:#b9cde4}.nav a.active{border-color:#8eafe0;background:#eaf2ff;color:#2e5d97}
+    .results{margin-top:20px;scroll-margin-top:16px}
+    .record-list{display:grid;gap:12px}
+    .record{padding:17px 18px;border:1px solid #e3ebf4;border-radius:13px;background:linear-gradient(145deg,#fff,#fbfdff);animation:rise .28s ease both}
+    .record-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:9px}
+    .record h3{margin:0;color:#263f5e;font-size:15px}.record-meta{margin-top:4px;color:#778aa1;font-size:12px;line-height:1.5}
+    .record p{margin:0;color:#50677f;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+    .badge{display:inline-flex;align-items:center;padding:6px 9px;border-radius:999px;background:#edf3fc;color:#4d6b91;font-size:10px;font-weight:800;white-space:nowrap}
+    .badge.rating{background:#fff4dc;color:#956822}.empty{padding:30px 18px;border:1px dashed #d6e2ef;border-radius:13px;background:#f9fbfe;color:#71849b;text-align:center;font-size:13px;line-height:1.6}
+    table{width:100%;border-collapse:collapse}th,td{padding:13px 12px;border-bottom:1px solid #e8eef5;text-align:left;font-size:13px}th{background:#f7f9fc;color:#71849b;font-size:10px;letter-spacing:.08em;text-transform:uppercase}td{color:#385572}tbody tr:hover{background:#fafcff}
+    .overview-note{padding:18px;border:1px solid #e2eaf4;border-radius:13px;background:#f7faff;color:#607893;font-size:13px;line-height:1.7}
+    .student-record-link{color:#315f94;font-weight:700;text-decoration:none}.student-record-link:hover{text-decoration:underline}
+    .announcement-compose{margin:0 0 20px;padding:20px;border:1px solid #cfe0f4;border-radius:15px;background:linear-gradient(135deg,#f0f7ff,#f2fbf7)}
+    .announcement-compose h3{margin:0 0 15px;color:#24476e;font-size:16px}
+    .announcement-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .announcement-form label{display:grid;gap:6px;color:#536d8a;font-size:12px;font-weight:750}
+    .announcement-form input,.announcement-form select,.announcement-form textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #d4e1f0;border-radius:9px;background:#fff;color:#263e59;font:inherit;font-size:13px}
+    .announcement-form textarea{min-height:96px;resize:vertical;line-height:1.55}
+    .announcement-form input:focus,.announcement-form select:focus,.announcement-form textarea:focus{outline:3px solid #dcecff;border-color:#78a9dc}
+    .announcement-form .wide{grid-column:1/-1}
+    .announcement-form small{color:#8292a7;font-size:11px;font-weight:450}
+    .announcement-submit{justify-self:start;min-height:42px;padding:0 18px;border:0;border-radius:9px;background:linear-gradient(100deg,#3278bd,#4d73df);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 7px 16px #3278bd24;transition:transform .18s ease,box-shadow .18s ease}
+    .announcement-submit:hover{transform:translateY(-2px);box-shadow:0 10px 20px #3278bd36}
+    .attachment-link{display:inline-flex;margin-top:10px;padding:7px 10px;border:1px solid #d5e5f5;border-radius:8px;background:#f0f7ff;color:#28669e;text-decoration:none;font-size:12px;font-weight:750}
+    .attachment-link:hover{background:#e4f1ff}
+    .flash{margin:0 0 14px;padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.5}
+    .flash.success{border:1px solid #c9e8d6;background:#f0faf4;color:#28734c}.flash.error{border:1px solid #f0d1ce;background:#fff5f4;color:#a13e38}
+    @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:24px}}
+    @media(max-width:600px){.wrap{margin:14px auto;padding:0 13px 28px}.hero{display:block;padding:21px 18px}.hero-actions{position:absolute;top:18px;right:16px}.logout{padding:0 10px}.welcome{padding-right:85px}.search{display:grid;grid-template-columns:1fr auto}.search input{width:100%}.card{padding:18px}.stats{gap:9px}.stat{min-height:118px;padding:15px}.stat strong{font-size:26px}.section-heading{align-items:flex-start}.section-heading h2{font-size:19px}.record-head{display:block}.badge{margin-top:9px}.announcement-form{grid-template-columns:1fr}.announcement-form .wide{grid-column:auto}th,td{padding:10px 8px;font-size:12px}.table-wrap{overflow-x:auto}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>Hi, {{ request.user.first_name|default:request.user.email }}!</h1>
+        <p class="welcome">Welcome to your teacher dashboard.</p>
+        <form class="search" method="get" action="{% url 'teacher-dashboard' %}" role="search">
+          <input type="hidden" name="section" value="students">
+          <input type="search" name="q" value="{{ search_query }}" placeholder="Search students by roll number or name" aria-label="Search students by roll number or name">
+          <button type="submit">Search students</button>
+        </form>
+      </div>
+      <div class="hero-actions"><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit">Sign out</button></form></div>
+    </header>
 
-body{background:#edf2f8}.wrap{max-width:1320px;margin:24px auto;padding:0 26px}.top{min-height:142px;position:relative;overflow:hidden;padding:27px 32px;border:0;background:linear-gradient(105deg,#e3efff,#f5f8ff 60%,#eef8f1);box-shadow:inset 4px 0 #6e94df,0 12px 30px #23466d10}.top:after{content:"";position:absolute;right:25px;top:-135px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#d3e3ff,transparent 69%)}.top>div,.top form{position:relative;z-index:1}.top h1{font-size:32px;color:#18375e}.top p{color:#647c98}.logout{border-color:#d4e1f0;background:#fff;color:#42658d;cursor:pointer}.card{padding:26px;border-color:#e1e9f3;border-radius:18px;box-shadow:0 12px 28px #233f620c}.card h2{color:#203b5d}.grid{gap:15px}.stat{min-height:142px;padding:21px;border-color:#e4ebf4;border-radius:15px}.stat:nth-child(1){background:linear-gradient(145deg,#f0f6ff,#fff)}.stat:nth-child(2){background:linear-gradient(145deg,#f7f2ff,#fff)}.stat:nth-child(3){background:linear-gradient(145deg,#eff9f2,#fff)}.stat:nth-child(4){background:linear-gradient(145deg,#fff8ed,#fff)}.stat strong{font-size:30px}.pending{padding:17px;background:#f2f7fd;border:1px solid #e4edf7;border-radius:12px}.quote{margin:0 0 19px;padding:14px 17px;border-left:3px solid #9a80eb;border-radius:5px 12px 12px 5px;background:linear-gradient(100deg,#f5f7ff,#f7fbff);font-size:14px}
+    <div class="quote" aria-label="Teacher motivation">&ldquo;{{ motivational_quote }}&rdquo;</div>
 
-</style></head><body><main class="wrap"><header class="top"><div><h1>Hi, {{ request.user.first_name|default:request.user.email }}!</h1><p>Welcome to your teacher dashboard.</p></div><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit">Sign out</button></form></header><section class="card"><div class="quote">&ldquo;{{ motivational_quote }}&rdquo;</div><h2>Campus overview</h2><div class="grid"><div class="stat"><span>Students</span><strong>{{ student_count }}</strong></div><div class="stat"><span>Announcements</span><strong>{{ announcement_count }}</strong></div><div class="stat"><span>Complaints</span><strong>{{ complaint_count }}</strong></div><div class="stat"><span>Faculty feedback</span><strong>{{ feedback_count }}</strong></div></div></section><section class="card"><h2>Teacher tools</h2><p class="pending">Teacher accounts and a protected dashboard are ready. The mark, attendance, announcement upload, complaint review, and feedback review screens can be added as the next step.</p></section></main></body></html>
+    <section class="card" aria-labelledby="campus-overview-title">
+      <div class="section-heading"><div><h2 id="campus-overview-title">Campus overview</h2><p>Select a card to open its records.</p></div></div>
+      <div class="stats">
+        <a class="stat" href="{% url 'teacher-dashboard' %}?section=students"><span>Students</span><strong>{{ student_count }}</strong><small>Browse and search student records →</small></a>
+        <a class="stat" href="{% url 'teacher-dashboard' %}?section=announcements"><span>Announcements</span><strong>{{ announcement_count }}</strong><small>View campus updates →</small></a>
+        <a class="stat" href="{% url 'teacher-dashboard' %}?section=complaints"><span>Complaints</span><strong>{{ complaint_count }}</strong><small>Review student complaints →</small></a>
+        <a class="stat" href="{% url 'teacher-dashboard' %}?section=feedback"><span>Faculty feedback</span><strong>{{ feedback_count }}</strong><small>Open student feedback →</small></a>
+      </div>
+      <nav class="nav" aria-label="Teacher dashboard sections">
+        <a class="{% if active_section == 'overview' %}active{% endif %}" href="{% url 'teacher-dashboard' %}">Overview</a>
+        <a class="{% if active_section == 'students' %}active{% endif %}" href="{% url 'teacher-dashboard' %}?section=students">Students</a>
+        <a class="{% if active_section == 'announcements' %}active{% endif %}" href="{% url 'teacher-dashboard' %}?section=announcements">Announcements</a>
+        <a class="{% if active_section == 'complaints' %}active{% endif %}" href="{% url 'teacher-dashboard' %}?section=complaints">Complaints</a>
+        <a class="{% if active_section == 'feedback' %}active{% endif %}" href="{% url 'teacher-dashboard' %}?section=feedback">Faculty feedback</a>
+      </nav>
+    </section>
+
+    {% if active_section == 'overview' %}
+      <section class="card results"><div class="section-heading"><div><h2>Teacher workspace</h2><p>Your student records and campus messages are ready to browse.</p></div></div><div class="overview-note">Use the search above to find a student by roll number or name, or choose a section to review announcements, complaints, and faculty feedback.</div></section>
+    {% elif active_section == 'students' %}
+      <section class="card results"><div class="section-heading"><div><h2>Students</h2><p>{% if search_query %}Search results for “{{ search_query }}”.{% else %}Student records in roll number order.{% endif %}</p></div><span class="count">{{ student_results|length }} records</span></div>
+        {% if student_results %}<div class="table-wrap"><table><thead><tr><th>Roll number</th><th>Student name</th><th>Admission mode</th><th>Total fee</th><th>Fee paid</th></tr></thead><tbody>{% for student in student_results %}<tr><td><a class="student-record-link" href="{% url 'teacher-student-detail' student.pk %}">{{ student.roll_no }}</a></td><td><a class="student-record-link" href="{% url 'teacher-student-detail' student.pk %}">{{ student.name }}</a></td><td>{{ student.admission_mode }}</td><td>{{ student.total_fee|floatformat:2 }}</td><td>{{ student.fee_paid|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">{% if search_query %}No student matched that roll number or name.{% else %}No student records have been added yet.{% endif %}</div>{% endif %}
+      </section>
+    {% elif active_section == 'announcements' %}
+      <section class="card results"><div class="section-heading"><div><h2>Announcements</h2><p>Campus updates for students.</p></div><span class="count">{{ announcement_count }} posts</span></div>
+        {% for message in messages %}<div class="flash {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+        <div class="announcement-compose">
+          <h3>Post an update for students</h3>
+          <form class="announcement-form" method="post" enctype="multipart/form-data">
+            {% csrf_token %}<input type="hidden" name="action" value="create_announcement">
+            <label>Category<select name="category" required>{% for value,label in announcement_categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+            <label>Title<input type="text" name="title" maxlength="150" required placeholder="For example, Annual sports meet"></label>
+            <label>Event date <small>Optional</small><input type="date" name="event_date"></label>
+            <label>Attachment <small>Optional ? PDF, image, Word, PowerPoint, or Excel ? 10 MB max</small><input type="file" name="attachment" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx,.xls,.xlsx"></label>
+            <label class="wide">Announcement details<textarea name="description" required maxlength="10000" placeholder="Share the information students need..."></textarea></label>
+            <button class="announcement-submit" type="submit">Publish announcement</button>
+          </form>
+        </div>
+        {% if announcements %}<div class="record-list">{% for item in announcements %}<article class="record"><div class="record-head"><div><h3>{{ item.title }}</h3><div class="record-meta">Posted {{ item.posted_on|date:"M j, Y, g:i A" }}{% if item.event_date %} | Event date {{ item.event_date|date:"M j, Y" }}{% endif %}</div></div><span class="badge">{{ item.get_category_display }}</span></div><p>{{ item.description }}</p>{% if item.attachment %}<a class="attachment-link" href="{{ item.attachment.url }}" target="_blank" rel="noopener">View or download attachment</a>{% endif %}</article>{% endfor %}</div>{% else %}<div class="empty">No announcements have been posted yet.</div>{% endif %}
+      </section>
+    {% elif active_section == 'complaints' %}
+      <section class="card results"><div class="section-heading"><div><h2>Student complaints</h2><p>Messages submitted through the student portal.</p></div><span class="count">{{ complaint_count }} records</span></div>
+        {% if complaints %}<div class="record-list">{% for item in complaints %}<article class="record"><div class="record-head"><div><h3>{{ item.student.name }}</h3><div class="record-meta">Roll no. {{ item.student.roll_no }} · {{ item.submitted_at|date:"M j, Y · g:i A" }}</div></div></div><p>{{ item.content }}</p></article>{% endfor %}</div>{% else %}<div class="empty">No student complaints have been submitted yet.</div>{% endif %}
+      </section>
+    {% elif active_section == 'feedback' %}
+      <section class="card results"><div class="section-heading"><div><h2>Faculty feedback</h2><p>Feedback shared by students.</p></div><span class="count">{{ feedback_count }} records</span></div>
+        {% if feedback_items %}<div class="record-list">{% for item in feedback_items %}<article class="record"><div class="record-head"><div><h3>{{ item.faculty_name }}</h3><div class="record-meta">From {{ item.student.name }} · Roll no. {{ item.student.roll_no }} · {{ item.submitted_at|date:"M j, Y · g:i A" }}</div></div><span class="badge rating">{{ item.rating }} / 5 rating</span></div>{% if item.comments %}<p>{{ item.comments }}</p>{% else %}<p class="record-meta">No additional comment was provided.</p>{% endif %}</article>{% endfor %}</div>{% else %}<div class="empty">No faculty feedback has been submitted yet.</div>{% endif %}
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>

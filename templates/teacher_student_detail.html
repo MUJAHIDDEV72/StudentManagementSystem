@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ student.name }} | Teacher workspace</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d3554;background:#edf2f8;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 5% 0%,#e4efff 0,transparent 35%),#edf2f8}.wrap{width:min(1320px,100%);margin:26px auto;padding:0 24px 48px}
+    a{color:#315f94}.back{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;color:#527095;text-decoration:none;font-size:13px;font-weight:700}.back:hover{text-decoration:underline}
+    .hero,.panel{border:1px solid #dfe8f3;border-radius:18px;background:#fff;box-shadow:0 12px 28px #233f620b}.hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 26px;background:linear-gradient(110deg,#eaf2ff,#fff 72%);animation:rise .35s ease both}.eyebrow{margin:0 0 6px;color:#71849b;font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}.hero h1{margin:0;color:#18375e;font-size:clamp(24px,3vw,33px);letter-spacing:-.04em}.hero p{margin:7px 0 0;color:#6c8098;font-size:13px}.roll{padding:9px 12px;border-radius:999px;background:#edf3fc;color:#45678f;font-size:12px;font-weight:800;white-space:nowrap}
+    .messages{display:grid;gap:8px;margin:14px 0}.message{padding:11px 14px;border:1px solid #dbe9de;border-radius:10px;background:#f1faf2;color:#36734d;font-size:13px}.message.error{border-color:#f0d6d1;background:#fff3f0;color:#a44b3d}
+    .panel{margin-top:16px;padding:21px 23px;animation:rise .38s ease both}.panel h2{margin:0;color:#203b5d;font-size:19px;letter-spacing:-.02em}.sub{margin:5px 0 16px;color:#7689a0;font-size:12px;line-height:1.55}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field label{display:block;color:#52677f;font-size:11px;font-weight:750}.field input,.field select{display:block;width:100%;height:41px;margin-top:6px;padding:0 11px;border:1px solid #d9e3ef;border-radius:9px;background:#fbfdff;color:#263d5a;font:inherit;font-size:13px}.field input:focus,.field select:focus{outline:3px solid #dbe9fb;border-color:#88acd5}
+    button{font:inherit;cursor:pointer}.primary,.secondary,.danger{min-height:39px;padding:0 14px;border:1px solid transparent;border-radius:9px;font-size:12px;font-weight:760;transition:transform .17s ease,box-shadow .17s ease}.primary{background:#286eb4;color:#fff;box-shadow:0 5px 14px #286eb426}.secondary{border-color:#d9e4f1;background:#fff;color:#45678f}.danger{border-color:#efdad6;background:#fff7f5;color:#a04c40}.primary:hover,.secondary:hover,.danger:hover{transform:translateY(-1px);box-shadow:0 7px 16px #28476717}.form-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}.delete-student{margin-top:17px;padding-top:15px;border-top:1px solid #edf0f4}.delete-student summary,.edit-details summary{color:#58728f;cursor:pointer;font-size:12px;font-weight:730}.delete-student form{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px}.delete-student label{color:#8b5850;font-size:12px}
+    .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.chart-card{min-height:190px;padding:18px;border:1px solid #e3ebf5;border-radius:14px;background:linear-gradient(145deg,#f8fbff,#fff)}.chart-card h3{margin:0;color:#2b4667;font-size:14px}.chart-card p{margin:5px 0 0;color:#7a8da3;font-size:11px}.pie-wrap{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:14px}.pie{display:grid;place-items:center;width:125px;height:125px;flex:none;border-radius:50%;box-shadow:0 7px 18px #2b4e7118;animation:pieIn .8s ease both}.pie-center{display:grid;place-content:center;width:82px;height:82px;border-radius:50%;background:#fff;text-align:center;box-shadow:0 2px 10px #24486d12}.pie-center strong{color:#24486d;font-size:19px}.pie-center small{margin-top:2px;color:#8091a6;font-size:9px;font-weight:750;text-transform:uppercase}.legend{display:grid;gap:9px;color:#657b95;font-size:11px}.legend span{display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:var(--dot)}.level{display:inline-block;margin-top:7px;padding:6px 9px;border-radius:999px;background:#f5f7fa;color:{{ attendance_color }};font-size:10px;font-weight:800}.bar-value{display:flex;justify-content:space-between;gap:10px;margin:18px 0 8px;color:#536b87;font-size:11px;font-weight:700}.progress{height:12px;overflow:hidden;border-radius:999px;background:#e7edf5}.progress span{display:block;height:100%;width:{{ attendance_percentage }}%;border-radius:inherit;background:{{ attendance_color }};transform-origin:left;animation:barIn .9s .1s ease both}.chart-foot{margin-top:13px;color:#8393a6;font-size:11px}
+    .list{display:grid;gap:10px}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:13px 14px;border:1px solid #e5ecf4;border-radius:12px;background:#fcfdff}.row-main{min-width:0}.row strong{display:block;color:#304c6d;font-size:13px}.row small{display:block;margin-top:4px;color:#7b8da2;font-size:11px}.record-actions{display:flex;align-items:center;gap:8px}.edit-details summary{padding:7px 9px;border:1px solid #e0e8f2;border-radius:8px;background:white}.edit-form{display:grid;grid-template-columns:repeat(3,minmax(115px,1fr));gap:9px;min-width:min(600px,80vw);margin-top:10px;padding:13px;border:1px solid #e3ebf4;border-radius:11px;background:#f9fbfe}.edit-form .wide{grid-column:span 2}.edit-form .full{grid-column:1/-1}.edit-form .field input,.edit-form .field select{height:37px}.empty{padding:24px 16px;border:1px dashed #d7e2ee;border-radius:12px;background:#f9fbfe;color:#778ba2;text-align:center;font-size:13px;line-height:1.6}.add-form{display:grid;grid-template-columns:repeat(6,minmax(100px,1fr));align-items:end;gap:9px;margin:14px 0 17px;padding:15px;border:1px solid #e3ebf4;border-radius:12px;background:#f8fbff}.add-form .primary{height:41px}.status{padding:6px 9px;border-radius:999px;font-size:10px;font-weight:800}.status.present{background:#eaf7f0;color:#23845c}.status.absent{background:#fff0eb;color:#c45d45}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:11px 9px;border-bottom:1px solid #e8eef5;text-align:left;white-space:nowrap;font-size:12px}th{color:#7689a0;font-size:10px;letter-spacing:.07em;text-transform:uppercase}td{color:#46617f}.table-actions{display:flex;gap:8px;align-items:center}.table-actions .edit-details{position:relative}.table-actions .edit-form{position:absolute;z-index:4;right:0;box-shadow:0 14px 34px #1c355326}
+    @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes pieIn{from{transform:rotate(-360deg);opacity:.55}to{transform:rotate(0);opacity:1}}@keyframes barIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @media(max-width:800px){.add-form{grid-template-columns:repeat(3,minmax(0,1fr))}.edit-form{grid-template-columns:repeat(2,minmax(0,1fr))}.edit-form .wide{grid-column:span 1}}
+    @media(max-width:560px){.wrap{padding:0 12px 28px;margin:16px auto}.hero{padding:18px}.panel{padding:17px}.profile-grid,.charts{grid-template-columns:1fr}.pie-wrap{justify-content:flex-start}.row{grid-template-columns:1fr}.record-actions{justify-content:flex-start}.add-form{grid-template-columns:repeat(2,minmax(0,1fr))}.edit-form{min-width:min(470px,88vw)}.hero h1{font-size:24px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+      /* Brighter, refined teacher workspace palette */
+    :root{color:#183452;background:#eef5fc}
+    body{background:radial-gradient(ellipse at 8% 5%,#dcecff 0,transparent 30%),radial-gradient(ellipse at 96% 34%,#dcf7f0 0,transparent 26%),linear-gradient(140deg,#f3f8ff,#edf4fb 58%,#f1f8f7)}
+    .back{color:#3974b5;transition:transform .18s ease,color .18s ease}.back:hover{color:#225f9f;transform:translateX(-3px)}
+    .hero{position:relative;isolation:isolate;overflow:hidden;border-color:#d3e5f5;background:linear-gradient(112deg,#e0efff 0%,#f8fbff 49%,#e8faf3 100%);box-shadow:0 16px 38px #2f6b9d12}
+    .hero:before{position:absolute;z-index:-1;top:-90px;right:11%;width:260px;height:260px;border:1px solid #8cb8e522;border-radius:50%;content:"";box-shadow:0 0 0 22px #8cb8e50a,0 0 0 48px #8cb8e508;animation:haloFloat 7s ease-in-out infinite}
+    .hero:after{position:absolute;z-index:-1;right:8%;bottom:-65px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#9de3d080,transparent 70%);content:"";filter:blur(4px)}
+    .eyebrow{color:#397bc0}.hero h1{color:#163c63}.hero p{color:#607c99}.roll{border:1px solid #d8e6f6;background:linear-gradient(135deg,#eaf3ff,#f1f5ff);color:#35699f}
+    .panel{position:relative;isolation:isolate;overflow:hidden;border-color:#dce8f4;background:linear-gradient(150deg,#fff 0%,#fff 68%,#f8fbff 100%);box-shadow:0 15px 36px #2d5c8410;transition:box-shadow .22s ease,border-color .22s ease}
+    .panel:before{position:absolute;z-index:-1;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#42a6df,#6684e8 52%,#65c3a0);content:"";opacity:.86}
+    .panel h2{color:#183d64}.sub{color:#6c849e}.profile-grid .field label,.field label{color:#405f7e}
+    .field input,.field select{border-color:#d5e4f2;background:linear-gradient(180deg,#fff,#fafdff);box-shadow:0 3px 8px #25547d08;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .field input:hover,.field select:hover{border-color:#a9c8e6}.field input:focus,.field select:focus{outline:3px solid #b9ddf77a;border-color:#51a4d3;background:#fff;box-shadow:0 5px 16px #3a8fbd16}
+    .primary{border-color:#2879c8;background:linear-gradient(105deg,#267cc5,#4b72df);box-shadow:0 7px 17px #357bd332}.primary:hover{background:linear-gradient(105deg,#1e6eb8,#3e63d0);box-shadow:0 11px 22px #357bd342}
+    .secondary{border-color:#cfe1f2;background:linear-gradient(120deg,#fff,#f2f8ff);color:#35699f}.danger{border-color:#f2d8d2;background:linear-gradient(120deg,#fff8f6,#fff);color:#a04c40}
+    .delete-student{border-color:#e6edf5}.delete-student summary{color:#a05a50}
+    .charts{gap:16px}.chart-card{position:relative;isolation:isolate;overflow:hidden;border-color:#dce9f5;background:linear-gradient(145deg,#f0f8ff,#fff 78%);box-shadow:inset 0 1px #fff,0 8px 20px #315d8510}
+    .chart-card:after{position:absolute;z-index:-1;right:-46px;bottom:-74px;width:165px;height:165px;border-radius:50%;background:radial-gradient(circle,#cbe9ff70,transparent 70%);content:"";pointer-events:none}
+    .chart-card:nth-child(2){background:linear-gradient(145deg,#f2f0ff,#fff 80%)}.chart-card:nth-child(2):after{background:radial-gradient(circle,#d9d0ff70,transparent 70%)}
+    .chart-card h3{color:#244b72}.chart-card p,.chart-foot{color:#7188a1}.pie{box-shadow:0 11px 26px #3179a520,0 0 0 7px #ffffffa8}.pie-center{box-shadow:0 3px 14px #214b701c}.pie-center strong{color:#1b4c79}.legend{color:#58738e}.level{background:#fff8e8;box-shadow:0 3px 10px #bd8a2118}
+    .progress{height:13px;background:#e4edf7;box-shadow:inset 0 1px 3px #25476812}.progress span{box-shadow:0 2px 8px {{ attendance_color }}55}
+    .add-form{border-color:#d8e8f5;background:linear-gradient(120deg,#eff7ff,#f9fcff 65%,#f0fbf7);box-shadow:inset 0 1px #fff}.attendance-add{grid-template-columns:minmax(170px,240px) minmax(150px,220px) auto;justify-content:start}
+    .row{border-color:#deebf5;background:linear-gradient(110deg,#fff,#fafdff);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.row:hover{transform:translateY(-2px);border-color:#c6def2;box-shadow:0 8px 18px #2c628a12}
+    .edit-details summary{border-color:#d6e5f3;background:linear-gradient(130deg,#fff,#f3f8ff);color:#3f6e9d}.edit-details summary:hover{border-color:#a8c8e5;color:#245d96}
+    .edit-form{border-color:#d8e7f4;background:linear-gradient(145deg,#f2f8ff,#fff);box-shadow:0 9px 20px #31567b12}
+    .status.present{background:#e5f7ef;color:#16815c}.status.absent{background:#fff0e9;color:#c25d39}
+    .empty{border-color:#cddfee;background:linear-gradient(140deg,#f6fbff,#fff);color:#66809a}
+    th{background:#eff6fc;color:#54728f}td{color:#385c7d}tbody tr:hover{background:#f2f8ff}
+    @keyframes haloFloat{0%,100%{transform:translateY(0) scale(1);opacity:.72}50%{transform:translateY(8px) scale(1.035);opacity:1}}
+      /* Lighter canvas with clearer, brighter accents */
+    :root{color:#15395e;background:#f7fbff}
+    body{background:radial-gradient(ellipse at 5% 4%,#d7efff 0,transparent 31%),radial-gradient(ellipse at 96% 25%,#d8f7ec 0,transparent 29%),radial-gradient(ellipse at 78% 95%,#ece8ff 0,transparent 32%),#f7fbff}
+    .hero{border-color:#c9e1f6;background:linear-gradient(112deg,#dff2ff 0%,#fafdff 48%,#e6fbf3 100%);box-shadow:0 16px 38px #2475b514}
+    .hero:before{border-color:#58a9e53d;box-shadow:0 0 0 22px #58a9e512,0 0 0 48px #58a9e50b}
+    .hero:after{background:radial-gradient(circle,#83e0c880,transparent 70%)}
+    .eyebrow{color:#187bc2}.hero h1{color:#143d67}.hero p{color:#557491}
+    .panel{border-color:#d3e4f4;background:linear-gradient(145deg,#fff 0%,#fff 73%,#f5fbff 100%);box-shadow:0 14px 34px #22629110}
+    .panel:before{height:4px;background:linear-gradient(90deg,#26a5df,#536fe4 52%,#37bc9a);opacity:1}
+    .panel h2{color:#173e68}.sub{color:#657f99}
+    .roll{border-color:#cfe1f4;background:linear-gradient(120deg,#e1f1ff,#f0efff);color:#285f9d}
+    .field input,.field select{border-color:#c8dff2;background:#fff;box-shadow:0 3px 10px #3979a70b}
+    .field input:hover,.field select:hover{border-color:#73b6df}.field input:focus,.field select:focus{outline:3px solid #8bd8f45c;border-color:#2d9fd0;box-shadow:0 5px 17px #268db827}
+    .primary{border-color:#2676ce;background:linear-gradient(105deg,#168bd0,#4f65e5);box-shadow:0 7px 18px #3176d13d}.primary:hover{background:linear-gradient(105deg,#087aba,#4057d5);box-shadow:0 11px 24px #3176d14d}
+    .chart-card{border-color:#cfe4f4;background:linear-gradient(145deg,#eaf8ff,#fff 78%);box-shadow:inset 0 1px #fff,0 9px 22px #2d80ab12}
+    .chart-card:nth-child(2){border-color:#ddd9f8;background:linear-gradient(145deg,#f1efff,#fff 80%)}
+    .chart-card:after{background:radial-gradient(circle,#aee4ff95,transparent 70%)}.chart-card:nth-child(2):after{background:radial-gradient(circle,#cfc5ff8a,transparent 70%)}
+    .chart-card h3{color:#1d4d78}.chart-card p,.chart-foot{color:#657f9b}
+    .pie{box-shadow:0 12px 28px #178ac02b,0 0 0 8px #ffffffc9}.pie-center{background:linear-gradient(145deg,#fff,#f7fcff)}
+    .progress{background:#dceaf7}.progress span{filter:saturate(1.2)}
+    .add-form{border-color:#cae3f4;background:linear-gradient(110deg,#eaf7ff,#f9fcff 58%,#eafaf4);box-shadow:inset 0 1px #fff}
+    .row{border-color:#d6e7f4;background:linear-gradient(110deg,#fff,#f7fcff)}.row:hover{border-color:#9dcae9;box-shadow:0 9px 20px #2485b11a}
+    .empty{border-color:#bcdaf0;background:linear-gradient(135deg,#f1f9ff,#fff);color:#5f7d99}
+    th{background:#eaf5fc;color:#476d8e}tbody tr:hover{background:#edf8ff}
+      .profile-grid .field input,.profile-grid .field select{border-color:#b8d8f1;background:linear-gradient(120deg,#edf7ff 0%,#f2f4ff 100%);box-shadow:inset 0 1px #ffffff,0 4px 11px #3a7eb30d}
+    .profile-grid .field input:hover,.profile-grid .field select:hover{border-color:#79b9e2;background:linear-gradient(120deg,#e5f4ff,#eceeff)}
+    .profile-grid .field input:focus,.profile-grid .field select:focus{border-color:#299bd2;background:linear-gradient(120deg,#e6f5ff,#eef0ff);box-shadow:0 0 0 3px #71c3ec3b,0 6px 15px #3983ae17}
+      .pie{position:relative;overflow:hidden;animation:none}
+    .pie:before{position:absolute;inset:0;z-index:2;border-radius:50%;background:conic-gradient(#4b8ce0 0 14%,#e4edf6 14% 100%);content:"";transform:rotate(0);animation:pieSweep 1.15s cubic-bezier(.2,.75,.2,1) forwards}
+    .pie-center{position:relative;z-index:3;opacity:0;animation:centerReveal .25s 1.05s ease forwards}
+    .month-chart{display:grid;grid-template-columns:39px minmax(0,1fr);gap:8px;align-items:end;margin-top:12px}
+    .axis-labels{height:142px;display:flex;flex-direction:column;justify-content:space-between;padding:0 0 2px;color:#7b8ea4;font-size:9px;text-align:right}
+    .month-columns{display:flex;align-items:flex-end;gap:12px;min-width:0;overflow-x:auto;padding:0 5px 2px;background:linear-gradient(to top,transparent calc(50% - .5px),#dfeaf3 50%,transparent calc(50% + .5px))}
+    .month-column{display:grid;grid-template-rows:142px auto auto;align-items:end;justify-items:center;flex:1 0 58px;min-width:58px;text-align:center}
+    .bar-track{display:flex;align-items:flex-end;justify-content:center;width:100%;height:132px;border-bottom:1px solid #cbd9e7}
+    .month-bar{width:30px;min-height:4px;border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,#49a8e8,#3479d2);box-shadow:0 5px 12px #3479d230;transform-origin:bottom;animation:monthBarRise .8s cubic-bezier(.2,.75,.25,1) both}
+    .month-column:nth-child(2) .month-bar{animation-delay:.08s}.month-column:nth-child(3) .month-bar{animation-delay:.16s}.month-column:nth-child(4) .month-bar{animation-delay:.24s}.month-column:nth-child(5) .month-bar{animation-delay:.32s}
+    .month-label{max-width:75px;margin-top:6px;overflow:hidden;color:#526d89;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.month-column small{margin-top:3px;color:#7c8fa4;font-size:9px}
+    .empty-chart{display:grid;place-items:center;min-height:142px;margin-top:12px;padding:15px;border:1px dashed #d4e2ef;border-radius:12px;background:#f8fbfe;color:#71859b;text-align:center;font-size:11px;line-height:1.5}
+    @keyframes pieSweep{0%{transform:rotate(0)}88%{opacity:1}100%{transform:rotate(360deg);opacity:0}}
+    @keyframes centerReveal{to{opacity:1}}
+    @keyframes monthBarRise{from{transform:scaleY(0);opacity:.55}to{transform:scaleY(1);opacity:1}}
+    @media(max-width:560px){.month-columns{gap:8px}.month-column{flex-basis:52px;min-width:52px}.month-bar{width:24px}}
+      .assessment-form{position:relative;overflow:hidden;grid-template-columns:minmax(145px,1.2fr) repeat(5,minmax(110px,.9fr)) auto;border-color:#bdddf5;background:linear-gradient(112deg,#e2f5ff,#f4f6ff 54%,#e6fbf3);box-shadow:inset 0 1px #fff,0 8px 22px #2c82ae12;animation:formPop .45s ease both}
+    .assessment-form:after{position:absolute;top:-50%;bottom:-50%;left:-55%;width:32%;background:linear-gradient(90deg,transparent,#ffffff80,transparent);content:"";pointer-events:none;animation:formShine 5.5s 1s ease-in-out infinite}
+    .assessment-form>*{position:relative;z-index:1}.assessment-form .field input[readonly],.edit-form .assessment-max{border-color:#c5d5f6;background:linear-gradient(120deg,#edf2ff,#effbff);color:#375d8c;font-weight:750}
+    .assessment-form .field input:not([readonly]){border-color:#a9d1ed;background:#fff}.assessment-form .field input:not([readonly]):focus{border-color:#5489e7;box-shadow:0 0 0 3px #8eaaf03b}
+    #marks h3{color:#285781!important}#marks table tbody tr{transition:background .18s ease,transform .18s ease}#marks table tbody tr:hover{background:#eff8ff}
+    #marks .primary{background:linear-gradient(105deg,#168bd0,#5867e8)}#marks .primary:hover{filter:saturate(1.1)}
+    @keyframes formShine{0%,58%,100%{left:-55%;opacity:0}65%{opacity:.65}88%{left:125%;opacity:0}}
+    @keyframes formPop{from{opacity:.65;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:1040px){.assessment-form{grid-template-columns:repeat(3,minmax(120px,1fr))}}
+    @media(max-width:560px){.assessment-form{grid-template-columns:repeat(2,minmax(0,1fr))}.assessment-form:after{display:none}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="{% url 'teacher-dashboard' %}?section=students">← Back to students</a>
+  <header class="hero"><div><p class="eyebrow">Student record</p><h1>{{ student.name }}</h1><p>{{ student.admission_mode }} admission · Roll number {{ student.roll_no }}</p></div><span class="roll">Roll #{{ student.roll_no }}</span></header>
+
+  {% if messages %}<div class="messages">{% for message in messages %}<div class="message {% if message.tags == 'error' %}error{% endif %}" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}
+
+  <section class="panel" id="profile"><h2>Student profile</h2><p class="sub">Review or update the selected student’s details.</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="update_student">
+      <div class="profile-grid">
+        <div class="field"><label for="roll-no">Roll number</label><input id="roll-no" name="roll_no" type="number" min="0" max="32767" value="{{ student.roll_no }}" required></div>
+        <div class="field"><label for="name">Student name</label><input id="name" name="name" maxlength="100" value="{{ student.name }}" required></div>
+        <div class="field"><label for="admission-mode">Admission mode</label><select id="admission-mode" name="admission_mode" required><option value="Regular" {% if student.admission_mode|lower == 'regular' %}selected{% endif %}>Regular</option><option value="Management" {% if student.admission_mode|lower == 'management' %}selected{% endif %}>Management</option></select></div>
+        <div class="field"><label for="total-fee">Total fee</label><input id="total-fee" name="total_fee" type="number" min="0" step="0.01" value="{{ student.total_fee }}" required></div>
+        <div class="field"><label for="fee-paid">Fee paid</label><input id="fee-paid" name="fee_paid" type="number" min="0" step="0.01" value="{{ student.fee_paid }}" required></div>
+      </div><div class="form-actions"><button class="primary" type="submit">Save profile</button></div>
+    </form>
+    <details class="delete-student"><summary>Delete this student record</summary><form method="post" onsubmit="return confirm('Delete this student and all related marks, attendance, complaints, and feedback? This cannot be undone.')">{% csrf_token %}<input type="hidden" name="action" value="delete_student"><label><input type="checkbox" name="confirm_delete" value="yes" required> I understand this permanently deletes the student and related records.</label><button class="danger" type="submit">Delete student</button></form></details>
+  </section>
+
+  <section class="panel" id="attendance"><div class="section-heading"><h2>Attendance</h2><span class="roll">{{ attendance_total }} records</span></div><p class="sub">Present on {{ present_count }} of {{ attendance_total }} recorded days; absent on {{ absent_count }}.</p>
+    <div class="charts">
+      <article class="chart-card"><h3>Attendance percentage</h3><p>Present days out of all recorded days.</p><div class="pie-wrap"><div class="pie" style="background:conic-gradient({{ attendance_color }} 0 {{ attendance_percentage }}%, #e8eef5 {{ attendance_percentage }}% 100%)" role="img" aria-label="Attendance pie chart: {{ attendance_percentage }} percent present"><div class="pie-center"><strong>{{ attendance_percentage|floatformat:1 }}%</strong><small>attended</small></div></div><div class="legend"><span><i class="dot" style="--dot:{{ attendance_color }}"></i>Present: {{ present_count }}</span><span><i class="dot" style="--dot:#e8eef5"></i>Absent: {{ absent_count }}</span><span class="level">{{ attendance_level }}</span></div></div></article>
+      <article class="chart-card monthly-card"><h3>Monthly attendance</h3><p>Blue bars show the percentage of recorded days present.</p>
+        {% if monthly_attendance %}<div class="month-chart" role="img" aria-label="Monthly attendance bar chart">
+          <div class="axis-labels"><span>100%</span><span>50%</span><span>0%</span></div>
+          <div class="month-columns">{% for month in monthly_attendance %}<div class="month-column"><div class="bar-track"><div class="month-bar" style="height:{{ month.percentage }}%" title="{{ month.percentage }}% attended"></div></div><span class="month-label">{{ month.label }}</span><small>{{ month.present }}/{{ month.total }}</small></div>{% endfor %}</div>
+        </div><div class="chart-foot">Each bar represents one month of attendance.</div>{% else %}<div class="empty-chart">Monthly attendance bars will appear when attendance is recorded.</div>{% endif %}
+      </article>
+    </div>
+    <form class="add-form attendance-add" method="post">{% csrf_token %}<input type="hidden" name="action" value="save_attendance"><div class="field"><label for="new-attendance-date">Date</label><input id="new-attendance-date" name="date" type="date" value="{{ today }}" required></div><div class="field"><label for="new-attendance-status">Status</label><select id="new-attendance-status" name="present"><option value="present">Present</option><option value="absent">Absent</option></select></div><button class="primary" type="submit">Add attendance</button></form>
+    {% if attendance_records %}<div class="list">{% for item in attendance_records %}<div class="row"><div class="row-main"><strong>{{ item.date|date:"M j, Y" }}</strong><small>Attendance record</small></div><div class="record-actions"><span class="status {% if item.present %}present{% else %}absent{% endif %}">{% if item.present %}Present{% else %}Absent{% endif %}</span><details class="edit-details"><summary>Edit</summary><form class="edit-form" method="post">{% csrf_token %}<input type="hidden" name="action" value="save_attendance"><input type="hidden" name="record_id" value="{{ item.id }}"><div class="field"><label>Date</label><input name="date" type="date" value="{{ item.date|date:'Y-m-d' }}" required></div><div class="field"><label>Status</label><select name="present"><option value="present" {% if item.present %}selected{% endif %}>Present</option><option value="absent" {% if not item.present %}selected{% endif %}>Absent</option></select></div><button class="primary" type="submit">Save</button></form></details><form method="post" onsubmit="return confirm('Delete this attendance record?')">{% csrf_token %}<input type="hidden" name="action" value="delete_attendance"><input type="hidden" name="record_id" value="{{ item.id }}"><button class="danger" type="submit">Delete</button></form></div></div>{% endfor %}</div>{% else %}<div class="empty">No attendance records have been entered for this student yet.</div>{% endif %}
+  </section>
+
+  <section class="panel" id="marks"><div class="section-heading"><h2>Marks</h2><span class="roll">{{ assessment_marks|length }} records</span></div><p class="sub">Manage midterm and semester assessment results.</p>
+    <h3 style="margin:18px 0 7px;color:#345271;font-size:14px">Add assessment mark</h3>
+    <p class="sub">Choose a semester and assessment. Mid 1 and Mid 2 are out of 30; the Semester Exam is out of 100.</p>
+    <form class="add-form assessment-form" method="post">{% csrf_token %}<input type="hidden" name="action" value="save_assessment">
+      <div class="field"><label>Subject</label><select name="subject_id" required><option value="">Select subject</option>{% for subject in subjects %}<option value="{{ subject.id }}">{{ subject.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Academic year</label><select name="academic_year" required>{% for value,label in year_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Semester</label><select name="semester" required>{% for value,label in semester_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Assessment</label><select name="exam_type" class="assessment-type" required>{% for value,label in exam_type_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Score</label><input name="marks" class="assessment-score" type="number" min="0" max="30" placeholder="0–30" required></div><div class="field"><label>Maximum</label><input name="max_marks" class="assessment-max" type="number" value="30" readonly></div><button class="primary" type="submit">Add mark</button>
+    </form>
+    <h3 style="margin:18px 0 10px;color:#345271;font-size:14px">Assessment results</h3>
+    {% if assessment_marks %}<div class="table-scroll"><table><thead><tr><th>Year / semester</th><th>Assessment</th><th>Subject</th><th>Score</th><th>Actions</th></tr></thead><tbody>{% for record in assessment_marks %}<tr><td>Year {{ record.academic_year }} · Semester {{ record.semester }}</td><td>{{ record.get_exam_type_display }}</td><td>{{ record.subject.name }}</td><td>{{ record.marks }} / {{ record.max_marks }}</td><td><div class="table-actions"><details class="edit-details"><summary>Edit</summary><form class="edit-form" method="post">{% csrf_token %}<input type="hidden" name="action" value="save_assessment"><input type="hidden" name="record_id" value="{{ record.id }}"><div class="field"><label>Subject</label><select name="subject_id">{% for subject in subjects %}<option value="{{ subject.id }}" {% if subject.id == record.subject_id %}selected{% endif %}>{{ subject.name }}</option>{% endfor %}</select></div><div class="field"><label>Year</label><select name="academic_year">{% for value,label in year_choices %}<option value="{{ value }}" {% if value == record.academic_year %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="field"><label>Semester</label><select name="semester">{% for value,label in semester_choices %}<option value="{{ value }}" {% if value == record.semester %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="field"><label>Assessment</label><select name="exam_type" class="assessment-type">{% for value,label in exam_type_choices %}<option value="{{ value }}" {% if value == record.exam_type %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="field"><label>Score</label><input class="assessment-score" name="marks" type="number" min="0" value="{{ record.marks }}"></div><div class="field"><label>Maximum</label><input class="assessment-max" name="max_marks" type="number" value="{{ record.max_marks }}" readonly></div><button class="primary full" type="submit">Save assessment</button></form></details><form method="post" onsubmit="return confirm('Delete this assessment mark?')">{% csrf_token %}<input type="hidden" name="action" value="delete_assessment"><input type="hidden" name="record_id" value="{{ record.id }}"><button class="danger" type="submit">Delete</button></form></div></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">No assessment marks have been entered for this student yet.</div>{% endif %}
+
+  </section>
+</main>
+<script>
+  document.querySelectorAll('.assessment-type').forEach(function(select){
+    const form = select.closest('form');
+    const maximum = form && form.querySelector('.assessment-max');
+    const score = form && form.querySelector('.assessment-score');
+    function updateMaximum(){
+      const max = select.value === 'SEMESTER' ? 100 : 30;
+      if(maximum) maximum.value = max;
+      if(score){ score.max = max; score.placeholder = '0–' + max; }
+    }
+    select.addEventListener('change', updateMaximum);
+    updateMaximum();
+  });
+</script>
+</body>
+</html>

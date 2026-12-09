@@ -4,39 +4,111 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Teacher sign up | Student Portal</title>
   <style>
-    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17243a;background:#f3f6fb}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}.shell{width:min(100%,500px)}.brand{text-align:center;margin-bottom:20px;color:#16365f;font-size:18px;font-weight:750}.card{padding:30px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 12px 35px #19345210}.tag{color:#2871b6;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.card h1{margin:5px 0 7px;font-size:26px}.sub,.hint{color:#77869a;font-size:14px;line-height:1.6}.sub{margin:0 0 18px}.hint{padding:12px;border-radius:9px;background:#f3f7fc;font-size:12px}.error{padding:11px 13px;margin-bottom:14px;border-radius:9px;color:#9c3037;background:#fff0f0;border:1px solid #f3d7d9;font-size:13px}label{display:block;margin-top:15px;color:#506176;font-size:13px;font-weight:650}input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #ccd7e4;border-radius:9px;font:inherit}.password-wrap{position:relative}.password-wrap input{padding-right:70px}.show-password{position:absolute;right:7px;top:12px;padding:6px 8px;border:0;background:transparent;color:#526b87;font:inherit;font-size:12px;cursor:pointer}.quote{margin:12px 0;padding:12px 14px;border-left:3px solid #80b4e4;border-radius:0 9px 9px 0;background:#f4f9ff;color:#56708b;font-size:12px;line-height:1.6}.match-message{min-height:18px;margin-top:5px;font-size:12px}.match-message.good{color:#16845a}.match-message.bad{color:#ad414a}.submit{width:100%;margin-top:22px;padding:12px;border:0;border-radius:9px;background:#2367ae;color:#fff;font:inherit;font-weight:700;cursor:pointer}.foot{margin-top:20px;text-align:center;color:#68788b;font-size:13px}.foot a,.back{color:#2367ae;font-weight:700;text-decoration:none}.back{display:block;margin-top:18px;text-align:center;font-size:13px}
-  body{background:radial-gradient(ellipse at 12% 7%,#e4efff 0,transparent 37%),radial-gradient(ellipse at 90% 88%,#eaf7ef 0,transparent 32%),#f5f8fc}.card{position:relative;overflow:hidden;padding:34px;border-color:#e2eaf4;border-radius:22px;box-shadow:0 22px 60px rgba(40,65,99,.09)}.card:before{content:"";position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#5a83d9,#a38be8,#a9d985)}.quote{border:1px solid #e7edf5;border-left:3px solid #8e83df;background:linear-gradient(100deg,#f5f7ff,#f7fbff);border-radius:5px 12px 12px 5px;padding:14px 16px}.submit{border-radius:11px;background:linear-gradient(100deg,#3976c5,#557fce);box-shadow:0 8px 17px #497ac52b}
-
-</style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#202c3d;background:#eeeae1;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 7% 12%,#f5d8a955 0,transparent 28%),#eeeae1}
+    .teacher-layout{display:grid;grid-template-columns:minmax(430px,1.02fr) minmax(390px,.98fr);width:min(1160px,100%);min-height:min(790px,calc(100vh - 48px));overflow:hidden;border:1px solid #e1d9c9;border-radius:24px;background:#fbfaf7;box-shadow:0 28px 75px rgba(54,47,35,.16);animation:frameEnter .65s cubic-bezier(.2,.75,.25,1) both}
+    .form-panel{display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,4.4vw,58px);background:linear-gradient(150deg,#fffefa,#f9f6ef)}
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:clamp(28px,5vh,48px);color:#263750;font-size:15px;font-weight:780;letter-spacing:-.02em}
+    .brand-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#f4ead7;color:#a8752b}.brand-icon svg{width:21px;height:21px}
+    .tag{display:flex;align-items:center;gap:8px;color:#9c702e;font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+    .tag:before{content:"";width:18px;height:2px;background:#daa34e}
+    h1{margin:10px 0 7px;color:#263750;font-size:clamp(28px,3vw,37px);line-height:1.08;letter-spacing:-.045em}
+    .sub{margin:0 0 19px;color:#7b7a73;font-size:13px;line-height:1.65}
+    .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 15px}
+    .step{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e8e1d3;border-radius:9px;background:#fffdf8;color:#8c8a81;font-size:10px;font-weight:700}
+    .step-dot{display:grid;place-items:center;width:21px;height:21px;flex:none;border-radius:50%;background:#eeeae1;color:#77756e;font-size:9px;font-weight:800}
+    .step.active{border-color:#e7d0a7;background:#fff8e9;color:#805a21}.step.active .step-dot{background:#d79d43;color:#fff}
+    .hint{margin:0 0 14px;padding:11px 12px;border:1px solid #e9e2d4;border-left:3px solid #d69c43;border-radius:4px 10px 10px 4px;background:#f6f2e9;color:#6f716e;font-size:11px;line-height:1.6}
+    .quote{margin:0 0 14px;padding:10px 12px;border-radius:9px;background:#f3f0e8;color:#8b806d;font-size:11px;line-height:1.5}
+    .error{margin:0 0 13px;padding:10px 12px;border:1px solid #f0c9bf;border-radius:9px;background:#fff0ec;color:#a64d3a;font-size:12px;line-height:1.45}
+    form{display:grid;gap:12px}
+    label{display:block;color:#465365;font-size:11px;font-weight:730}
+    input{display:block;width:100%;height:43px;margin-top:6px;padding:0 12px;border:1px solid #d8d4c9;border-radius:8px;background:#fffefa;color:#25354b;font:inherit;font-size:13px;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+    input:focus{outline:0;border-color:#c08b38;box-shadow:0 0 0 3px #eedbb9;transform:translateY(-1px)}
+    .password-wrap{position:relative;display:block}.password-wrap input{padding-right:66px}
+    .show-password{position:absolute;right:5px;top:9px;padding:6px 8px;border:0;border-radius:6px;background:transparent;color:#966a29;font:inherit;font-size:10px;font-weight:750;cursor:pointer}
+    .show-password:hover{background:#f4ead7}
+    .match-message{min-height:14px;margin-top:4px;font-size:10px}.match-message.good{color:#277456}.match-message.bad{color:#a64d3a}
+    .submit{position:relative;width:100%;min-height:47px;margin-top:4px;border:1px solid #253851;border-radius:9px;background:linear-gradient(100deg,#283c57,#1d2e45);color:#fff;font:inherit;font-size:13px;font-weight:760;cursor:pointer;box-shadow:0 7px 16px #1c2d4330;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+    .submit:after{content:"→";margin-left:10px;color:#f0bf70;font-size:17px;vertical-align:-1px}
+    .submit:hover{transform:translateY(-2px);background:linear-gradient(100deg,#354d6d,#233852);box-shadow:0 12px 22px #1c2d4340}
+    .submit:active{transform:translateY(0) scale(.99)}
+    .submit:focus-visible,.show-password:focus-visible,.links a:focus-visible{outline:3px solid #e6c481;outline-offset:3px}
+    .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:17px;color:#85847e;font-size:11px}
+    .links a{color:#956927;font-weight:780;text-decoration:none}.links a:hover{text-decoration:underline}
+    .art-panel{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden;padding:clamp(34px,4.2vw,54px);background:radial-gradient(ellipse at 82% 10%,#52627c 0,transparent 37%),linear-gradient(150deg,#263750,#1d2b40 64%,#182538);color:#f7f3e9}
+    .art-panel:before,.art-panel:after{position:absolute;z-index:-1;content:"";border:1px solid #e9c98421;border-radius:50%;pointer-events:none}
+    .art-panel:before{width:440px;height:440px;top:-218px;right:-120px;background:#e2b96b0b}
+    .art-panel:after{width:330px;height:330px;bottom:-170px;left:-130px;background:#d7954b0b}
+    .art-eyebrow{color:#e9c47c;font-size:10px;font-weight:850;letter-spacing:.17em;text-transform:uppercase}
+    .art-panel h2{max-width:390px;margin:14px 0 10px;font-size:clamp(31px,3.4vw,44px);line-height:1.04;letter-spacing:-.05em}
+    .art-panel h2 span{color:#e9bd70}
+    .art-copy{max-width:350px;margin:0;color:#c4ccd6;font-size:13px;line-height:1.7}
+    .visual-stage{position:relative;display:grid;place-items:center;min-height:355px;margin:16px 0}
+    .visual-orbit{position:absolute;width:270px;height:270px;border:1px solid #edce8a35;border-radius:50%;animation:orbitBreath 5s ease-in-out infinite}
+    .visual-orbit:before,.visual-orbit:after{position:absolute;content:"";border:1px solid #edce8a23;border-radius:50%}
+    .visual-orbit:before{inset:22px}.visual-orbit:after{inset:48px}
+    .faculty-board{position:relative;width:min(330px,100%);padding:17px;border:1px solid #ffffff36;border-radius:16px;background:linear-gradient(145deg,#f7f5ef,#e7e3da);color:#263750;box-shadow:0 24px 42px #111c2b60;transform:rotate(-3deg);animation:boardFloat 5.4s ease-in-out infinite}
+    .board-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:13px;border-bottom:1px solid #d9d5cb}
+    .board-title{font-size:10px;font-weight:850;letter-spacing:.08em}.board-status{padding:5px 8px;border-radius:20px;background:#e9dfc9;color:#876128;font-size:8px;font-weight:800}
+    .board-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #e1ddd4}
+    .board-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:#e8e2d5;color:#89632e}.board-icon svg{width:18px;height:18px}
+    .board-row strong{display:block;font-size:10px}.board-row small{display:block;margin-top:3px;color:#85847d;font-size:9px}
+    .board-meter{height:5px;margin-top:13px;overflow:hidden;border-radius:5px;background:#d9d6cf}.board-meter span{display:block;width:76%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d69b42,#e1bf76);transform-origin:left;animation:meterIn 1.4s .3s both}
+    .visual-badge{position:absolute;right:-14px;bottom:27px;padding:9px 12px;border:1px solid #ffffff42;border-radius:10px;background:#d8a553;color:#28364a;font-size:9px;font-weight:850;letter-spacing:.05em;box-shadow:0 8px 22px #111c2b44;animation:badgeFloat 4s ease-in-out infinite}
+    .art-footer{display:flex;align-items:center;gap:9px;color:#b5bfcc;font-size:10px}.art-footer:before{content:"";width:7px;height:7px;border-radius:50%;background:#e0ae5c;box-shadow:0 0 0 4px #e0ae5c24}
+    @keyframes frameEnter{from{opacity:0;transform:translateY(13px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes boardFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(-1deg)}}
+    @keyframes badgeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    @keyframes orbitBreath{0%,100%{transform:scale(.97);opacity:.55}50%{transform:scale(1.04);opacity:1}}
+    @keyframes meterIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @media(max-width:850px){body{display:block;padding:16px}.teacher-layout{grid-template-columns:1fr;width:min(620px,100%);min-height:0;margin:0 auto}.form-panel{padding:32px}.art-panel{min-height:580px}.brand{margin-bottom:27px}.visual-stage{min-height:300px}}
+    @media(max-width:520px){body{padding:9px}.teacher-layout{border-radius:17px}.form-panel{padding:24px 19px}.art-panel{min-height:520px;padding:27px 22px}.art-panel h2{font-size:34px}.visual-stage{min-height:270px}.visual-orbit{width:220px;height:220px}.links{justify-content:center}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
 </head>
-<body><main class="shell"><div class="brand">Student Portal</div><section class="card">
-  <div class="tag">Teacher account</div>
-  <h1>{% if verification_sent %}Verify your email{% else %}Create teacher account{% endif %}</h1>
-  <p class="sub">{% if verification_sent %}Enter the six-digit code sent to {{ email }}. The code expires in 10 minutes.{% else %}Create a separate password for this portal.{% endif %}</p>
-  <div class="hint">Teacher sign-up is limited to email addresses approved by the project owner. You must be able to open that email inbox. This is not your email password.</div>
-  <div class="quote">“{{ motivational_quote }}”</div>
-  {% if error_message %}<div class="error" role="alert">{{ error_message }}</div>{% endif %}
-  {% if verification_sent %}
-    <form method="post">{% csrf_token %}<input type="hidden" name="step" value="verify_code">
-      <label>Email verification code<input name="verification_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label>
-      <button class="submit" type="submit">Verify and create account</button>
-    </form>
-  {% else %}
-    <form method="post" id="teacher-signup-form">{% csrf_token %}<input type="hidden" name="step" value="send_code">
-      <label>Full name<input name="name" maxlength="150" autocomplete="name" required></label>
-      <label>Email address<input name="email" type="email" autocomplete="email" required></label>
-      <label>Create password<div class="password-wrap"><input id="teacher-password" name="password" type="password" autocomplete="new-password" required><button class="show-password" type="button" data-target="teacher-password">Show</button></div></label>
-      <label>Confirm password<div class="password-wrap"><input id="teacher-confirm-password" name="confirm_password" type="password" autocomplete="new-password" required><button class="show-password" type="button" data-target="teacher-confirm-password">Show</button></div><div class="match-message" id="password-match" aria-live="polite"></div></label>
-      <button class="submit" type="submit">Send verification code</button>
-    </form>
-  {% endif %}
-  <p class="foot">Already registered? <a href="{% url 'teacher-login' %}">Sign in</a></p>
-  <a class="back" href="{% url 'home' %}">← Choose a different role</a>
-</section></main>
-<script>
-document.querySelectorAll('.show-password').forEach(button=>button.addEventListener('click',()=>{const field=document.getElementById(button.dataset.target),show=field.type==='password';field.type=show?'text':'password';button.textContent=show?'Hide':'Show'}));
-const first=document.getElementById('teacher-password'),confirmField=document.getElementById('teacher-confirm-password'),match=document.getElementById('password-match'),form=document.getElementById('teacher-signup-form');
-function updateMatch(){if(!first||!confirmField||!match)return;const hasBoth=first.value.length>0&&confirmField.value.length>0;const same=first.value===confirmField.value;match.textContent=hasBoth?(same?'Passwords match.':'Passwords do not match yet.'):'';match.className='match-message'+(hasBoth?(same?' good':' bad'):'')}
-if(first&&confirmField){first.addEventListener('input',updateMatch);confirmField.addEventListener('input',updateMatch)}
-if(form)form.addEventListener('submit',event=>{if(first.value!==confirmField.value){event.preventDefault();updateMatch();confirmField.focus()}});
-</script></body></html>
+<body>
+  <main class="teacher-layout">
+    <section class="form-panel" aria-labelledby="teacher-signup-title">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span><span>Student Portal <small style="display:block;color:#9a8c75;font-size:9px;font-weight:650;letter-spacing:.08em;text-transform:uppercase">Faculty access</small></span></div>
+      <div class="tag">Teacher account</div>
+      <h1 id="teacher-signup-title">Create teacher account</h1>
+      <p class="sub">Create a separate password for this portal.</p>
+      <div class="hint">Only email addresses listed in the teacher email database can register. Use the portal password you create here when signing in.</div>
+      <div class="quote">&ldquo;{{ motivational_quote }}&rdquo;</div>
+      {% if error_message %}<div class="error" role="alert">{{ error_message }}</div>{% endif %}
+      <form method="post" id="teacher-signup-form">{% csrf_token %}
+        <label for="teacher-name">Full name<input id="teacher-name" name="name" maxlength="150" autocomplete="name" value="{{ values.name|default:'' }}" required></label>
+        <label for="teacher-email">Email address<input id="teacher-email" name="email" type="email" autocomplete="email" value="{{ values.email|default:'' }}" required></label>
+        <label for="teacher-password">Create password<span class="password-wrap"><input id="teacher-password" name="password" type="password" autocomplete="new-password" required><button class="show-password" type="button" data-target="teacher-password">Show</button></span></label>
+        <label for="teacher-confirm-password">Confirm password<span class="password-wrap"><input id="teacher-confirm-password" name="confirm_password" type="password" autocomplete="new-password" required><button class="show-password" type="button" data-target="teacher-confirm-password">Show</button></span><span class="match-message" id="password-match" aria-live="polite"></span></label>
+        <button class="submit" type="submit">Create teacher account</button>
+      </form>
+      <div class="links"><span>Already registered? <a href="{% url 'teacher-login' %}">Sign in</a></span><a href="{% url 'home' %}">← Choose a different role</a></div>
+    </section>
+    <aside class="art-panel" aria-label="Faculty workspace preview">
+      <div><div class="art-eyebrow">For educators</div><h2>Teach with <span>purpose.</span><br>Lead with care.</h2><p class="art-copy">A dedicated faculty space for guiding students and supporting their progress.</p></div>
+      <div class="visual-stage" aria-hidden="true">
+        <div class="visual-orbit"></div>
+        <div class="faculty-board">
+          <div class="board-head"><span class="board-title">FACULTY WORKSPACE</span><span class="board-status">READY TO BEGIN</span></div>
+          <div class="board-row"><span class="board-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16M7 15l4-5 3 3 5-7"/><path d="M16 6h3v3"/></svg></span><span><strong>Academic progress</strong><small>Marks and attendance overview</small></span></div>
+          <div class="board-row"><span class="board-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="M8 14h3m3 0h3m-9 3h3"/></svg></span><span><strong>Class updates</strong><small>Timetables, events, and notices</small></span></div>
+          <div class="board-row"><span class="board-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg></span><span><strong>Student support</strong><small>Listen, respond, encourage</small></span></div>
+          <div class="board-meter"><span></span></div>
+        </div>
+        <div class="visual-badge">A SPACE TO MAKE A DIFFERENCE</div>
+      </div>
+      <div class="art-footer">Your teacher account is separate from student accounts.</div>
+    </aside>
+  </main>
+  <script>
+    document.querySelectorAll('.show-password').forEach(button=>button.addEventListener('click',()=>{const field=document.getElementById(button.dataset.target),show=field.type==='password';field.type=show?'text':'password';button.textContent=show?'Hide':'Show';button.setAttribute('aria-label',show?'Hide password':'Show password')}));
+    const first=document.getElementById('teacher-password'),confirmField=document.getElementById('teacher-confirm-password'),match=document.getElementById('password-match'),form=document.getElementById('teacher-signup-form');
+    function updateMatch(){if(!first||!confirmField||!match)return;const hasBoth=first.value.length>0&&confirmField.value.length>0,same=first.value===confirmField.value;match.textContent=hasBoth?(same?'Passwords match.':'Passwords do not match yet.'):'';match.className='match-message'+(hasBoth?(same?' good':' bad'):'')}
+    if(first&&confirmField){first.addEventListener('input',updateMatch);confirmField.addEventListener('input',updateMatch)}
+    if(form)form.addEventListener('submit',event=>{if(first.value!==confirmField.value){event.preventDefault();updateMatch();confirmField.focus()}});
+  </script>
+</body>
+</html>

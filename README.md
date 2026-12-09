@@ -35,7 +35,7 @@ Use a Google App Password for `EMAIL_HOST_PASSWORD`, not your normal Gmail passw
 
 ### Teacher accounts
 
-Teacher sign-up is limited to addresses listed in the `TEACHER_EMAILS` environment variable (comma-separated). For example, in PowerShell set `$env:TEACHER_EMAILS = "teacher1@example.edu,teacher2@example.edu"` before starting Django. Teachers then create their own portal password and sign in from the separate Teacher pages. This list is the project owner's allowlist; it is not the teacher's email password. Run `python manage.py migrate` after updating the project to create `teacher_account`. The teacher dashboard is currently a starting page; its mark, attendance, announcement, complaint-review, and feedback-review tools are future work.
+Teacher sign-up and sign-in are limited to email addresses in `public.teacher_emails`. A teacher creates a separate portal password during sign-up and uses that email and password on the teacher sign-in page. Add or remove approved addresses in that database table; this list is the project owner's allowlist, not a teacher's email password. Run `python manage.py migrate` after updating the project to create `teacher_account`. The teacher dashboard is currently a starting page; its mark, attendance, announcement, complaint-review, and feedback-review tools are future work.
 
 ## API
 

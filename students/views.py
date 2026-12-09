@@ -2,7 +2,6 @@ import json
 import logging
 import random
 import re
-import secrets
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
@@ -10,21 +9,21 @@ from django.contrib.auth import authenticate, login as auth_login, logout as aut
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
-from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
+from django.db.models import Q
 from django.http import JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone
 
-from .models import Announcement, AssessmentMark, Attendance, Complaint, FacultyFeedback, Mark, Student, StudentAccount, Subject, TeacherAccount
+from .models import Announcement, AssessmentMark, Attendance, Complaint, FacultyFeedback, Mark, Student, StudentAccount, Subject, TeacherAccount, TeacherEmail
 
 MOTIVATIONAL_QUOTES = (
     "Small steps every day lead to remarkable progress.",
@@ -33,6 +32,17 @@ MOTIVATIONAL_QUOTES = (
     "Every challenge is a chance to grow stronger.",
     "Consistency turns goals into achievements.",
 )
+
+TEACHER_QUOTES = (
+    "A good teacher inspires the questions that lead to discovery.",
+    "Every student can grow when guidance meets opportunity.",
+    "Teaching is the work of helping others see what they can become.",
+    "Small moments of encouragement can make a lasting difference.",
+    "Great classrooms are built on curiosity, patience, and care.",
+)
+
+ANNOUNCEMENT_ATTACHMENT_EXTENSIONS = {"pdf", "png", "jpg", "jpeg", "webp", "doc", "docx", "ppt", "pptx", "xls", "xlsx"}
+MAX_ANNOUNCEMENT_ATTACHMENT_BYTES = 10 * 1024 * 1024
 
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 # Temporary display date requested for the semester exam; update when the official date is known.
@@ -92,6 +102,10 @@ def motivational_quote():
     return random.choice(MOTIVATIONAL_QUOTES)
 
 
+def teacher_motivational_quote():
+    return random.choice(TEACHER_QUOTES)
+
+
 def registration_response(request, error_message=None, status=200):
     fields = ("roll_no", "name", "admission_mode", "total_fee", "fee_paid")
     values = {field: request.POST.get(field, "") for field in fields}
@@ -115,84 +129,49 @@ def teacher_placeholder(request):
 @require_http_methods(["GET", "POST"])
 def teacher_signup(request):
     error_message = None
+    values = {"name": "", "email": ""}
     if request.method == "POST":
-        step = request.POST.get("step", "send_code")
-        if step == "verify_code":
-            pending = request.session.get("teacher_signup_pending")
-            code = request.POST.get("verification_code", "").strip()
-            if not pending or pending.get("expires", 0) < timezone.now().timestamp():
-                request.session.pop("teacher_signup_pending", None)
-                error_message = "Your verification code expired. Start sign-up again."
-            elif pending.get("attempts", 0) >= 5:
-                request.session.pop("teacher_signup_pending", None)
-                error_message = "Too many incorrect codes. Start sign-up again."
-            elif not check_password(code, pending["code_hash"]):
-                pending["attempts"] = pending.get("attempts", 0) + 1
-                request.session["teacher_signup_pending"] = pending
-                error_message = "That verification code is incorrect. Please try again."
-            else:
-                email = pending["email"]
-                if email not in settings.TEACHER_EMAILS:
-                    request.session.pop("teacher_signup_pending", None)
-                    error_message = "This email is no longer on the approved teacher list."
-                else:
-                    try:
-                        with transaction.atomic():
-                            user = User.objects.create(
-                                username=email,
-                                email=email,
-                                first_name=pending["name"][:150],
-                                password=pending["password_hash"],
-                                is_staff=True,
-                            )
-                            TeacherAccount.objects.create(user=user)
-                        request.session.pop("teacher_signup_pending", None)
-                        auth_login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-                        return redirect("teacher-dashboard")
-                    except IntegrityError:
-                        error_message = "An account already exists for this email. Please sign in."
-        elif step == "send_code":
-            name = request.POST.get("name", "").strip()
-            email = request.POST.get("email", "").strip().casefold()
-            password = request.POST.get("password", "")
-            confirm_password = request.POST.get("confirm_password", "")
-            if email not in settings.TEACHER_EMAILS:
-                error_message = "This email address is not on the approved teacher list. Contact the project owner."
-            elif not name or len(name) > 150:
-                error_message = "Enter your name (up to 150 characters)."
-            elif password != confirm_password:
-                error_message = "The passwords do not match."
-            elif User.objects.filter(username=email).exists():
-                error_message = "An account already exists for this email. Please sign in."
-            else:
-                candidate_user = User(username=email, email=email, first_name=name)
-                try:
-                    validate_password(password, user=candidate_user)
-                    code = f"{secrets.randbelow(1_000_000):06d}"
-                    send_mail(
-                        "Your Student Portal teacher verification code",
-                        f"Your teacher sign-up verification code is {code}. It expires in 10 minutes.",
-                        settings.DEFAULT_FROM_EMAIL,
-                        [email],
-                        fail_silently=False,
-                    )
-                    request.session["teacher_signup_pending"] = {
-                        "name": name,
-                        "email": email,
-                        "password_hash": make_password(password),
-                        "code_hash": make_password(code),
-                        "expires": timezone.now().timestamp() + 600,
-                        "attempts": 0,
-                    }
-                    return render(request, "teacher_signup.html", {"verification_sent": True, "email": email, "motivational_quote": motivational_quote()})
-                except ValidationError as exc:
-                    error_message = " ".join(exc.messages)
-                except Exception:
-                    logging.getLogger(__name__).exception("Teacher signup verification email failed")
-                    error_message = "We could not send the verification email. Check the email settings and try again."
+        name = request.POST.get("name", "").strip()
+        email = request.POST.get("email", "").strip().casefold()
+        password = request.POST.get("password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+        values = {"name": name, "email": email}
+
+        try:
+            approved_email = TeacherEmail.objects.filter(email__iexact=email).exists()
+        except DatabaseError:
+            approved_email = None
+
+        if approved_email is None:
+            error_message = "The teacher email list is unavailable. Check the database connection and try again."
+        elif not approved_email:
+            error_message = "This email is not approved for teacher access. Contact the project owner."
+        elif not name or len(name) > 150:
+            error_message = "Enter your name (up to 150 characters)."
+        elif password != confirm_password:
+            error_message = "The passwords do not match."
+        elif User.objects.filter(username=email).exists():
+            error_message = "An account already exists for this email. Please sign in."
         else:
-            error_message = "Invalid teacher sign-up request."
-    return render(request, "teacher_signup.html", {"error_message": error_message, "motivational_quote": motivational_quote()})
+            candidate_user = User(username=email, email=email, first_name=name)
+            try:
+                validate_password(password, user=candidate_user)
+                with transaction.atomic():
+                    candidate_user.is_staff = True
+                    candidate_user.set_password(password)
+                    candidate_user.save()
+                    TeacherAccount.objects.create(user=candidate_user)
+                auth_login(request, candidate_user, backend="django.contrib.auth.backends.ModelBackend")
+                return redirect("teacher-dashboard")
+            except ValidationError as exc:
+                error_message = " ".join(exc.messages)
+            except IntegrityError:
+                error_message = "An account already exists for this email. Please sign in."
+    return render(request, "teacher_signup.html", {
+        "error_message": error_message,
+        "motivational_quote": motivational_quote(),
+        "values": values,
+    })
 
 
 @require_http_methods(["GET", "POST"])
@@ -201,30 +180,234 @@ def teacher_login(request):
     if request.method == "POST":
         email = request.POST.get("email", "").strip().casefold()
         password = request.POST.get("password", "")
-        user = authenticate(request, username=email, password=password)
-        if user:
-            try:
-                user.teacher_account
-                auth_login(request, user)
-                return redirect("teacher-dashboard")
-            except TeacherAccount.DoesNotExist:
-                pass
-        error_message = "Email or password is incorrect, or this is not a teacher account."
+        try:
+            approved_email = TeacherEmail.objects.filter(email__iexact=email).exists()
+        except DatabaseError:
+            approved_email = None
+        if approved_email is None:
+            error_message = "The teacher email list is unavailable. Check the database connection and try again."
+        else:
+            user = authenticate(request, username=email, password=password) if approved_email else None
+            if user:
+                try:
+                    user.teacher_account
+                    auth_login(request, user)
+                    return redirect("teacher-dashboard")
+                except TeacherAccount.DoesNotExist:
+                    pass
+            error_message = "Email or password is incorrect, or this email is not approved for teacher access."
     return render(request, "teacher_login.html", {"error_message": error_message, "motivational_quote": motivational_quote()})
 
 
 @login_required(login_url="teacher-login")
+@require_http_methods(["GET", "POST"])
 def teacher_dashboard(request):
     try:
         request.user.teacher_account
     except TeacherAccount.DoesNotExist:
         return redirect("teacher-login")
+    if request.method == "POST":
+        if request.POST.get("action") != "create_announcement":
+            messages.error(request, "Choose a valid announcement action.")
+            return redirect(f"{reverse('teacher-dashboard')}?section=announcements")
+
+        category = request.POST.get("category", "").strip()
+        title = request.POST.get("title", "").strip()
+        description = request.POST.get("description", "").strip()
+        event_date_value = request.POST.get("event_date", "").strip()
+        upload = request.FILES.get("attachment")
+        allowed_categories = {value for value, _label in Announcement.CATEGORY_CHOICES}
+
+        if category not in allowed_categories:
+            messages.error(request, "Choose an announcement category.")
+        elif not title or len(title) > 150:
+            messages.error(request, "Enter a title up to 150 characters long.")
+        elif not description:
+            messages.error(request, "Enter announcement details before publishing.")
+        elif upload and upload.size > MAX_ANNOUNCEMENT_ATTACHMENT_BYTES:
+            messages.error(request, "The attachment must be 10 MB or smaller.")
+        elif upload and upload.name.rsplit(".", 1)[-1].casefold() not in ANNOUNCEMENT_ATTACHMENT_EXTENSIONS:
+            messages.error(request, "Attach a PDF, image, Word, PowerPoint, or Excel file.")
+        else:
+            try:
+                posted_event_date = date.fromisoformat(event_date_value) if event_date_value else None
+            except ValueError:
+                posted_event_date = False
+            if posted_event_date is False:
+                messages.error(request, "Enter a valid event date.")
+            else:
+                Announcement.objects.create(
+                    category=category,
+                    title=title,
+                    description=description,
+                    event_date=posted_event_date,
+                    attachment=upload,
+                )
+                messages.success(request, "Announcement published for students.")
+        return redirect(f"{reverse('teacher-dashboard')}?section=announcements")
+
+    sections = {"overview", "students", "announcements", "complaints", "feedback"}
+    section = request.GET.get("section", "overview")
+    if section not in sections:
+        section = "overview"
+
+    search_query = request.GET.get("q", "").strip()
+    student_results = Student.objects.none()
+    announcements = Announcement.objects.none()
+    complaints = Complaint.objects.none()
+    feedback_items = FacultyFeedback.objects.none()
+
+    if section == "students":
+        student_results = Student.objects.order_by("roll_no")
+        if search_query:
+            match = Q(name__icontains=search_query)
+            if search_query.isdecimal():
+                match |= Q(roll_no=int(search_query))
+            student_results = student_results.filter(match)
+    elif section == "announcements":
+        announcements = Announcement.objects.all()
+    elif section == "complaints":
+        complaints = Complaint.objects.select_related("student").all()
+    elif section == "feedback":
+        feedback_items = FacultyFeedback.objects.select_related("student").all()
+
     return render(request, "teacher_dashboard.html", {
         "student_count": Student.objects.count(),
         "announcement_count": Announcement.objects.count(),
         "complaint_count": Complaint.objects.count(),
         "feedback_count": FacultyFeedback.objects.count(),
-        "motivational_quote": motivational_quote(),
+        "motivational_quote": teacher_motivational_quote(),
+        "active_section": section,
+        "search_query": search_query,
+        "student_results": student_results,
+        "announcements": announcements,
+        "announcement_categories": Announcement.CATEGORY_CHOICES,
+        "complaints": complaints,
+        "feedback_items": feedback_items,
+    })
+
+
+@login_required(login_url="teacher-login")
+@require_http_methods(["GET", "POST"])
+def teacher_student_detail(request, pk):
+    try:
+        request.user.teacher_account
+    except TeacherAccount.DoesNotExist:
+        return redirect("teacher-login")
+
+    student = get_object_or_404(Student, pk=pk)
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        anchor = "profile"
+        try:
+            if action == "update_student":
+                read_student_fields(request.POST, student)
+                student.save()
+                messages.success(request, "Student details updated.")
+            elif action == "delete_student":
+                if request.POST.get("confirm_delete") != "yes":
+                    raise ValueError("Confirm the deletion before removing this student.")
+                student.delete()
+                messages.success(request, "Student and their related records were deleted.")
+                return redirect(f"{reverse('teacher-dashboard')}?section=students")
+            elif action in {"save_mark", "save_assessment"}:
+                is_assessment = action == "save_assessment"
+                anchor = "marks"
+                record_id = request.POST.get("record_id", "").strip()
+                data = request.POST.dict()
+                data["student_id"] = student.pk
+                if is_assessment:
+                    record = None
+                    if record_id:
+                        record = get_object_or_404(AssessmentMark, pk=record_id, student=student)
+                    record = read_assessment_mark(data, record)
+                else:
+                    record = None
+                    if record_id:
+                        record = get_object_or_404(Mark, pk=record_id, student=student)
+                    record = read_mark(data, record)
+                record.save()
+                messages.success(request, "Assessment mark saved." if is_assessment else "Mark saved.")
+            elif action in {"delete_mark", "delete_assessment"}:
+                anchor = "marks"
+                record_id = request.POST.get("record_id", "").strip()
+                if action == "delete_assessment":
+                    get_object_or_404(AssessmentMark, pk=record_id, student=student).delete()
+                else:
+                    get_object_or_404(Mark, pk=record_id, student=student).delete()
+                messages.success(request, "Mark deleted.")
+            elif action in {"save_attendance", "delete_attendance"}:
+                anchor = "attendance"
+                record_id = request.POST.get("record_id", "").strip()
+                if action == "delete_attendance":
+                    get_object_or_404(Attendance, pk=record_id, student=student).delete()
+                    messages.success(request, "Attendance record deleted.")
+                else:
+                    status = request.POST.get("present", "")
+                    if status not in {"present", "absent"}:
+                        raise ValueError("Choose Present or Absent for the attendance status.")
+                    attendance = None
+                    if record_id:
+                        attendance = get_object_or_404(Attendance, pk=record_id, student=student)
+                    attendance = read_attendance({
+                        "student_id": student.pk,
+                        "date": request.POST.get("date", ""),
+                        "present": status == "present",
+                    }, attendance)
+                    attendance.save()
+                    messages.success(request, "Attendance record saved.")
+            else:
+                raise ValueError("Choose a valid student record action.")
+        except ValueError as exc:
+            messages.error(request, str(exc))
+        except IntegrityError:
+            messages.error(request, "That record conflicts with an existing student record.")
+        return redirect(f"{reverse('teacher-student-detail', kwargs={'pk': student.pk})}#{anchor}")
+
+    attendance_records = list(Attendance.objects.filter(student=student).order_by("-date", "-id"))
+    present_count = sum(1 for item in attendance_records if item.present)
+    attendance_percentage = round(present_count * 100 / len(attendance_records), 1) if attendance_records else 0
+    if attendance_percentage >= 90:
+        attendance_color, attendance_level = "#15966a", "Excellent"
+    elif attendance_percentage > 75:
+        attendance_color, attendance_level = "#d39a12", "Safe"
+    else:
+        attendance_color, attendance_level = "#ed8a2f", "Needs attention"
+
+    monthly_totals = {}
+    for record in attendance_records:
+        month_key = record.date.strftime("%Y-%m")
+        month = monthly_totals.setdefault(month_key, {"present": 0, "total": 0})
+        month["total"] += 1
+        month["present"] += int(record.present)
+    monthly_attendance = []
+    for month_key, month in sorted(monthly_totals.items()):
+        month_date = date.fromisoformat(f"{month_key}-01")
+        monthly_attendance.append({
+            "label": month_date.strftime("%b %Y"),
+            "present": month["present"],
+            "total": month["total"],
+            "percentage": round(month["present"] * 100 / month["total"], 1),
+        })
+
+    return render(request, "teacher_student_detail.html", {
+        "student": student,
+        "subjects": Subject.objects.order_by("name"),
+        "assessment_marks": AssessmentMark.objects.filter(student=student).select_related("subject").order_by(
+            "academic_year", "semester", "exam_type", "subject__name"
+        ),
+        "attendance_records": attendance_records,
+        "present_count": present_count,
+        "absent_count": len(attendance_records) - present_count,
+        "attendance_total": len(attendance_records),
+        "attendance_percentage": attendance_percentage,
+        "attendance_color": attendance_color,
+        "attendance_level": attendance_level,
+        "monthly_attendance": monthly_attendance,
+        "year_choices": AssessmentMark.YEAR_CHOICES,
+        "semester_choices": AssessmentMark.SEMESTER_CHOICES,
+        "exam_type_choices": AssessmentMark.EXAM_TYPE_CHOICES,
+        "today": date.today().isoformat(),
     })
 
 
@@ -371,6 +554,16 @@ def user_student_account(user):
         return None
 
 
+@login_required(login_url="login")
+@require_http_methods(["POST"])
+def mark_announcements_read(request):
+    account = user_student_account(request.user)
+    if account is None:
+        return JsonResponse({"ok": False}, status=403)
+    StudentAccount.objects.filter(pk=account.pk).update(announcements_read_at=timezone.now())
+    return JsonResponse({"ok": True})
+
+
 def api_access_error(request, student_id=None, staff_only=False):
     if not request.user.is_authenticated:
         return error("Please sign in to access this resource.", 401)
@@ -459,6 +652,7 @@ def student_page(request, pk):
         })
     attendance_page = Paginator(attendance, 5).get_page(request.GET.get("attendance_page", 1))
     announcements = Announcement.objects.order_by("-posted_on", "-id")
+    has_unread_announcements = announcements.filter(posted_on__gt=account.announcements_read_at).exists() if account and account.announcements_read_at else bool(announcements.exists())
     upcoming_exam = Announcement.objects.filter(
         category="exam_update",
         event_date__gte=date.today(),
@@ -485,6 +679,7 @@ def student_page(request, pk):
         "monthly_attendance": monthly_attendance,
         "attendance_page": attendance_page,
         "announcements": announcements,
+        "has_unread_announcements": has_unread_announcements,
         "upcoming_exam": upcoming_exam,
         "exam_title": exam_title,
         "exam_date": exam_date,
@@ -504,11 +699,11 @@ def submit_complaint(request):
     if account is None:
         return error("A student account is required to submit a complaint.", 403)
     content = request.POST.get("content", "").strip()
-    if len(content) < 100:
-        messages.error(request, "Please write at least 100 characters so the complaint has enough detail.")
+    if len(content) < 5:
+        messages.error(request, "Please write at least 5 characters in your complaint.")
         return redirect(f"{reverse('student-page', kwargs={'pk': account.student_id})}#panel-complaints")
-    if len(content) > 5000:
-        messages.error(request, "The complaint must be 5,000 characters or fewer.")
+    if len(content) > 150:
+        messages.error(request, "The complaint must be 150 characters or fewer.")
         return redirect(f"{reverse('student-page', kwargs={'pk': account.student_id})}#panel-complaints")
 
     complaint = Complaint.objects.create(student=account.student, content=content)
@@ -870,8 +1065,9 @@ def read_assessment_mark(data, instance=None):
         raise ValueError("semester must be 1 or 2")
     if record.exam_type not in {"MID1", "MID2", "SEMESTER"}:
         raise ValueError("exam_type must be MID1, MID2, or SEMESTER")
-    if not 1 <= record.max_marks <= 32767 or not 0 <= record.marks <= record.max_marks:
-        raise ValueError("marks must be between 0 and max_marks, with max_marks between 1 and 32767")
+    record.max_marks = 100 if record.exam_type == "SEMESTER" else 30
+    if not 0 <= record.marks <= record.max_marks:
+        raise ValueError("Mid 1 and Mid 2 marks must be 0–30; Semester Exam marks must be 0–100.")
     return record
 
 

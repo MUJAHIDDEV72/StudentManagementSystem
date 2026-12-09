@@ -19,6 +19,7 @@ class StudentAccount(models.Model):
     """Links a Django-authenticated login to one existing student record."""
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="student_account")
     student = models.OneToOneField(Student, on_delete=models.CASCADE, related_name="student_account")
+    announcements_read_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "student_account"
@@ -31,6 +32,17 @@ class TeacherAccount(models.Model):
 
     class Meta:
         db_table = "teacher_account"
+
+
+class TeacherEmail(models.Model):
+    """Approved email addresses allowed to create and use teacher accounts."""
+    id = models.BigAutoField(primary_key=True)
+    email = models.EmailField(max_length=254, unique=True)
+    created_at = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = '\"public\".\"teacher_emails\"'
 
 
 class Subject(models.Model):
@@ -98,6 +110,7 @@ class Announcement(models.Model):
     category = models.CharField(max_length=12, choices=CATEGORY_CHOICES)
     title = models.CharField(max_length=150)
     description = models.TextField()
+    attachment = models.FileField(upload_to="announcements/%Y/%m/", blank=True, null=True)
     event_date = models.DateField(null=True, blank=True)
     posted_on = models.DateTimeField(auto_now_add=True)
 
