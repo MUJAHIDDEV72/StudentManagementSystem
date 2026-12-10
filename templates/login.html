@@ -65,7 +65,7 @@
       <div class="quote"><span class="quote-label">A little motivation</span>&ldquo;{{ motivational_quote }}&rdquo;</div>
       {% if error_message %}<div class="error" role="alert">{{ error_message }}</div>{% endif %}
       <form method="post" action="{% url 'login' %}">{% csrf_token %}
-        <label for="roll-number">Roll number<input id="roll-number" name="roll_no" type="number" min="0" max="32767" autocomplete="username" required autofocus></label>
+        <label for="roll-number">Roll number<input id="roll-number" name="roll_no" type="text" inputmode="numeric" maxlength="10" pattern="(267[0-9]{7}|[0-9]{1,5})" title="Enter your roll number using digits only" autocomplete="username" required autofocus></label>
         <label for="login-password">Password</label><span class="password-wrap"><input id="login-password" name="password" type="password" autocomplete="current-password" required><button class="toggle" type="button" aria-controls="login-password" aria-label="Show password">Show</button></span>
         <button class="submit" type="submit">Login</button>
       </form>

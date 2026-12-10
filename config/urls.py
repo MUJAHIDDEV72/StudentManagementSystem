@@ -15,6 +15,7 @@ urlpatterns = [
     path("logout/", views.student_logout, name="logout"),
     path("student/profile/", views.student_profile, name="student-profile"),
     path("students/<int:pk>/", views.student_page, name="student-page"),
+    path("student/next-period/", views.student_next_period, name="student-next-period"),
     path("announcements/mark-read/", views.mark_announcements_read, name="announcements-mark-read"),
     path("complaints/submit/", views.submit_complaint, name="complaint-submit"),
     path("feedback/submit/", views.submit_feedback, name="feedback-submit"),

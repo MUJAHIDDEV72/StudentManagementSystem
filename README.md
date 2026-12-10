@@ -9,6 +9,7 @@ Students register with a roll number and password, then sign in later using thos
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:DJANGO_DEBUG = "1"
 $env:DB_NAME = "postgres"
 $env:DB_USER = "postgres"
 $env:DB_PASSWORD = "your-postgres-password"
@@ -32,6 +33,35 @@ $env:TEACHER_EMAIL = "teacher@example.com"
 ```
 
 Use a Google App Password for `EMAIL_HOST_PASSWORD`, not your normal Gmail password. Keep the app password private and out of Git. Until these settings are supplied and SMTP can send successfully, the complaint will still be saved and the page will report that email delivery was not confirmed.
+
+## Deploy with Supabase and Render
+
+Supabase provides the PostgreSQL database; Render runs this Django application. The repository includes a Render Blueprint in `render.yaml`.
+
+1. Create a Supabase project and save its database password somewhere secure. In Supabase, open **Connect** and copy the **Session pooler** connection string (not the direct connection string if your app host does not support IPv6). Do not post or commit this URI.
+2. Before deploying, copy the local database's `public` schema and data to the fresh Supabase project. This must run on your computer, where the local PostgreSQL server is reachable; Render cannot connect to a database running only on your PC. Install the PostgreSQL command-line tools (`pg_dump` and `pg_restore`) and ensure they are on `PATH`.
+   
+   In PowerShell, set the source database settings and the Supabase Session pooler URI, then run:
+
+   ```powershell
+   $env:DB_NAME = "your-local-database"
+   $env:DB_USER = "your-local-database-user"
+   $env:DB_PASSWORD = "your-local-database-password"
+   $env:DB_HOST = "localhost"
+   $env:DB_PORT = "5432"
+   $env:SUPABASE_DATABASE_URL = "your-supabase-session-pooler-uri"
+   .\.venv\Scripts\python.exe migrate.py --confirm-empty-target
+   ```
+
+   `migrate.py` copies all tables and rows in the local `public` schema, including the Django migration history, using a single transaction. Run it only against a fresh Supabase project with no application tables; it does not drop or overwrite existing tables. Keep both database passwords private. This copies database contents only, not uploaded files in the local `media` folder.
+3. In the Supabase connection URI, use the session-pooler host, port, username, password, and database shown by Supabase. Add `?sslmode=require` if the copied URI does not already include it. Keep the URI private.
+4. Push this repository to GitHub. In Render, choose **New > Blueprint**, connect the repository, and apply `render.yaml`. When prompted, set `DATABASE_URL` to the Supabase Session pooler URI. Render generates `DJANGO_SECRET_KEY`; keep `DJANGO_DEBUG` set to `0`.
+5. Render collects static files during build. At startup it runs Django migrations for Django-managed tables, then starts Gunicorn. Wait for the first deploy to finish and open the Render URL.
+6. To approve teacher signups, insert allowed addresses into `public.teacher_emails` using the Supabase SQL Editor. Configure SMTP environment variables in Render if complaint email delivery is needed.
+
+The app's uploaded announcement files are stored on the web service's local filesystem by default. Render's free service filesystem is ephemeral, so uploads will not reliably survive redeployments or restarts. Use persistent object storage for announcement attachments before relying on uploads in production.
+
+For local development with Supabase instead of a local PostgreSQL database, set `DATABASE_URL` to the same connection URI in your PowerShell session. Do not add a production URI to `.env.example` or commit it.
 
 ### Teacher accounts
 

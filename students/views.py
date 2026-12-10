@@ -41,6 +41,8 @@ TEACHER_QUOTES = (
     "Great classrooms are built on curiosity, patience, and care.",
 )
 
+FACULTY_SUBJECTS = ("English Graphics", "Python", "AI Tools", "Maths")
+
 ANNOUNCEMENT_ATTACHMENT_EXTENSIONS = {"pdf", "png", "jpg", "jpeg", "webp", "doc", "docx", "ppt", "pptx", "xls", "xlsx"}
 MAX_ANNOUNCEMENT_ATTACHMENT_BYTES = 10 * 1024 * 1024
 
@@ -686,10 +688,24 @@ def student_page(request, pk):
         "exam_days_remaining": exam_days_remaining,
         "next_period": next_period,
         "announcement_categories": Announcement.CATEGORY_CHOICES,
+        "faculty_subjects": FACULTY_SUBJECTS,
         "fee_balance": Decimal(details["total_fee"]) - Decimal(details["fee_paid"]),
         "fee_paid_percentage": min(100, round(Decimal(details["fee_paid"]) * 100 / Decimal(details["total_fee"]))) if Decimal(details["total_fee"]) > 0 else 0,
         "motivational_quote": motivational_quote(),
     })
+
+
+@login_required(login_url="login")
+@require_http_methods(["GET"])
+def student_next_period(request):
+    account = user_student_account(request.user)
+    if account is None:
+        return JsonResponse({"available": False}, status=403)
+    timetable = Announcement.objects.filter(category="timetable").order_by("-posted_on", "-id").first()
+    period = next_period_from_timetable(timetable)
+    if period is None:
+        return JsonResponse({"available": False})
+    return JsonResponse({"available": True, **period})
 
 
 @login_required(login_url="login")
@@ -742,14 +758,16 @@ def submit_feedback(request):
     account = user_student_account(request.user)
     if account is None:
         return error("A student account is required to submit faculty feedback.", 403)
-    faculty_name = request.POST.get("faculty_name", "").strip()
+    submitted_faculty = request.POST.get("faculty_name", "").strip()
+    faculty_lookup = {name.casefold(): name for name in FACULTY_SUBJECTS}
+    faculty_name = faculty_lookup.get(submitted_faculty.casefold(), "")
     comments = request.POST.get("comments", "").strip()
     try:
         rating = int(request.POST.get("rating", ""))
     except ValueError:
         rating = 0
-    if not faculty_name or len(faculty_name) > 100:
-        messages.error(request, "Enter the faculty member's name (up to 100 characters).")
+    if not faculty_name:
+        messages.error(request, "Choose a faculty subject from the list.")
     elif rating not in {1, 2, 3, 4, 5}:
         messages.error(request, "Choose a rating from 1 to 5 stars.")
     elif len(comments) > 2000:
@@ -802,12 +820,11 @@ def read_student_fields(data, instance=None):
     s = instance or Student()
     for key, value in values.items():
         setattr(s, key, value)
-    try:
-        s.roll_no = int(s.roll_no)
-    except (TypeError, ValueError):
-        raise ValueError("roll_no must be an integer")
-    if not 0 <= s.roll_no <= 32767:
-        raise ValueError("roll_no must be between 0 and 32767")
+    roll_text = str(s.roll_no).strip()
+    unchanged_legacy_roll = instance is not None and roll_text == str(instance.roll_no)
+    if not unchanged_legacy_roll and not re.fullmatch(r"267\d{7}", roll_text):
+        raise ValueError("Roll number must contain exactly 10 digits and start with 267")
+    s.roll_no = int(roll_text)
     if not s.name or len(s.name) > 100:
         raise ValueError("name is required and must be at most 100 characters")
     admission_mode = str(s.admission_mode).strip().casefold()

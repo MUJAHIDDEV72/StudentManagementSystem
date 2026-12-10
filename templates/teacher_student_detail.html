@@ -111,7 +111,7 @@
   <section class="panel" id="profile"><h2>Student profile</h2><p class="sub">Review or update the selected student’s details.</p>
     <form method="post">{% csrf_token %}<input type="hidden" name="action" value="update_student">
       <div class="profile-grid">
-        <div class="field"><label for="roll-no">Roll number</label><input id="roll-no" name="roll_no" type="number" min="0" max="32767" value="{{ student.roll_no }}" required></div>
+        <div class="field"><label for="roll-no">Roll number</label><input id="roll-no" name="roll_no" type="text" inputmode="numeric" maxlength="10" value="{{ student.roll_no }}" required><small>New roll numbers must be 10 digits and start with 267.</small></div>
         <div class="field"><label for="name">Student name</label><input id="name" name="name" maxlength="100" value="{{ student.name }}" required></div>
         <div class="field"><label for="admission-mode">Admission mode</label><select id="admission-mode" name="admission_mode" required><option value="Regular" {% if student.admission_mode|lower == 'regular' %}selected{% endif %}>Regular</option><option value="Management" {% if student.admission_mode|lower == 'management' %}selected{% endif %}>Management</option></select></div>
         <div class="field"><label for="total-fee">Total fee</label><input id="total-fee" name="total_fee" type="number" min="0" step="0.01" value="{{ student.total_fee }}" required></div>

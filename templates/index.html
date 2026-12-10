@@ -81,7 +81,7 @@
       {% if error_message %}<div class="form-error" role="alert">{{ error_message }}</div>{% endif %}
       <form id="student-form" class="registration" method="post" action="{% url 'register' %}">
         {% csrf_token %}
-        <label>Roll number<input name="roll_no" type="number" min="0" max="32767" value="{{ values.roll_no|default:'' }}" autocomplete="username" required></label>
+        <label>Roll number<input name="roll_no" type="text" inputmode="numeric" minlength="10" maxlength="10" pattern="267[0-9]{7}" title="Enter exactly 10 digits starting with 267" placeholder="2671234567" value="{{ values.roll_no|default:'' }}" autocomplete="username" required><span class="field-help">Enter 10 digits beginning with 267.</span></label>
         <label>Student name<input name="name" maxlength="100" value="{{ values.name|default:'' }}" autocomplete="name" required></label>
         <label>Admission mode<select name="admission_mode" id="admission-mode" required><option value="" disabled {% if not values.admission_mode %}selected{% endif %}>Select admission mode</option><option value="Management" {% if values.admission_mode == 'Management' %}selected{% endif %}>Management</option><option value="Regular" {% if values.admission_mode == 'Regular' %}selected{% endif %}>Regular</option></select></label>
         <label>Total fee<input name="total_fee" id="total-fee" type="number" step="0.01" value="{{ values.total_fee|default:'' }}" placeholder="Set by admission mode" readonly required><span class="field-help">Set automatically from admission mode.</span></label>

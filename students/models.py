@@ -4,7 +4,7 @@ from django.db import models
 
 class Student(models.Model):
     id = models.BigAutoField(primary_key=True)
-    roll_no = models.SmallIntegerField(unique=True)
+    roll_no = models.BigIntegerField(unique=True)
     name = models.CharField(max_length=100)
     admission_mode = models.CharField(max_length=12)
     total_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
